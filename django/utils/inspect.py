@@ -158,5 +158,4 @@ def signature(obj):
     """
     if PY314:
         return inspect.signature(obj, annotation_format=annotationlib.Format.FORWARDREF)
-    else:
-        return inspect.signature(obj)
+    return inspect.signature(obj)

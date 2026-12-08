@@ -54,5 +54,4 @@ def async_unsafe(message):
             "sync_to_async."
         )
         return decorator(func)
-    else:
-        return decorator
+    return decorator

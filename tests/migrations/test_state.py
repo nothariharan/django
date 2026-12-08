@@ -357,10 +357,9 @@ class StateTests(SimpleTestCase):
         with apps.bulk_update():
             self.assertFalse(apps.ready)
         self.assertTrue(apps.ready)
-        with self.assertRaises(ValueError):
-            with apps.bulk_update():
-                self.assertFalse(apps.ready)
-                raise ValueError()
+        with self.assertRaises(ValueError), apps.bulk_update():
+            self.assertFalse(apps.ready)
+            raise ValueError()
         self.assertTrue(apps.ready)
 
     def test_render(self):

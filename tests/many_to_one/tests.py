@@ -110,11 +110,10 @@ class ManyToOneTests(TestCase):
         self.assertSequenceEqual(self.r2.article_set.all(), [new_article2])
 
         # Adding an object of the wrong type raises TypeError.
-        with transaction.atomic():
-            with self.assertRaisesMessage(
-                TypeError, "'Article' instance expected, got <Reporter:"
-            ):
-                self.r.article_set.add(self.r2)
+        with transaction.atomic(), self.assertRaisesMessage(
+            TypeError, "'Article' instance expected, got <Reporter:"
+        ):
+            self.r.article_set.add(self.r2)
         self.assertSequenceEqual(
             self.r.article_set.all(),
             [new_article, self.a],

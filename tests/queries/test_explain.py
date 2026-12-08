@@ -63,7 +63,7 @@ class ExplainTests(TestCase):
 
     def test_unknown_options(self):
         with self.assertRaisesMessage(ValueError, "Unknown options: TEST, TEST2"):
-            Tag.objects.explain(**{"TEST": 1, "TEST2": 1})
+            Tag.objects.explain(TEST=1, TEST2=1)
 
     def test_unknown_format(self):
         msg = "DOES NOT EXIST is not a recognized format."
@@ -102,7 +102,7 @@ class ExplainTests(TestCase):
                 self.assertEqual(len(captured_queries), 1)
                 for name, value in options.items():
                     if isinstance(value, str):
-                        option = "{} {}".format(name.upper(), value.upper())
+                        option = f"{name.upper()} {value.upper()}"
                     else:
                         option = "{} {}".format(
                             name.upper(), "true" if value else "false"

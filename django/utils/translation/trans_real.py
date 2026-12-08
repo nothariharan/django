@@ -348,9 +348,8 @@ def get_language_bidi():
     lang = get_language()
     if lang is None:
         return False
-    else:
-        base_lang = get_language().split("-")[0]
-        return base_lang in settings.LANGUAGES_BIDI
+    base_lang = get_language().split("-")[0]
+    return base_lang in settings.LANGUAGES_BIDI
 
 
 def catalog():

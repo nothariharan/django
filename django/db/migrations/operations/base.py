@@ -165,7 +165,7 @@ class Operation:
         """
         if self.elidable:
             return [operation]
-        elif operation.elidable:
+        if operation.elidable:
             return [self]
         return False
 

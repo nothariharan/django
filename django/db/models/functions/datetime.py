@@ -346,7 +346,7 @@ class TruncBase(TimezoneMixin, Transform):
                     ),
                 )
             )
-        elif isinstance(field, TimeField) and (
+        if isinstance(field, TimeField) and (
             isinstance(output_field, DateTimeField)
             or copy.kind in ("year", "quarter", "month", "week", "day", "date")
         ):

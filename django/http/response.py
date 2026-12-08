@@ -499,8 +499,7 @@ class StreamingHttpResponse(HttpResponseBase):
                         yield self.make_bytes(part)
 
             return awrapper()
-        else:
-            return map(self.make_bytes, self._iterator)
+        return map(self.make_bytes, self._iterator)
 
     @streaming_content.setter
     def streaming_content(self, value):

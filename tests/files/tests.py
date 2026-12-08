@@ -463,21 +463,18 @@ class FileMoveSafeTests(unittest.TestCase):
                 # An error besides PermissionError isn't ignored.
                 with mock.patch(
                     "django.core.files.move.copystat", side_effect=os_error
-                ):
-                    with self.assertRaises(OSError):
-                        file_move_safe(self.file_a, self.file_b, allow_overwrite=True)
+                ), self.assertRaises(OSError):
+                    file_move_safe(self.file_a, self.file_b, allow_overwrite=True)
                 # When copystat() throws PermissionError, copymode() error
                 # besides PermissionError isn't ignored.
                 with mock.patch(
                     "django.core.files.move.copystat", side_effect=permission_error
-                ):
-                    with mock.patch(
-                        "django.core.files.move.copymode", side_effect=os_error
-                    ):
-                        with self.assertRaises(OSError):
-                            file_move_safe(
-                                self.file_a, self.file_b, allow_overwrite=True
-                            )
+                ), mock.patch(
+                    "django.core.files.move.copymode", side_effect=os_error
+                ), self.assertRaises(OSError):
+                    file_move_safe(
+                        self.file_a, self.file_b, allow_overwrite=True
+                    )
                 # PermissionError raised by copystat() is ignored.
                 with mock.patch(
                     "django.core.files.move.copystat", side_effect=permission_error

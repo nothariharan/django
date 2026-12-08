@@ -97,18 +97,17 @@ class DjangoJSONEncoder(json.JSONEncoder):
             if r.endswith("+00:00"):
                 r = r.removesuffix("+00:00") + "Z"
             return r
-        elif isinstance(o, datetime.date):
+        if isinstance(o, datetime.date):
             return o.isoformat()
-        elif isinstance(o, datetime.time):
+        if isinstance(o, datetime.time):
             if is_aware(o):
                 raise ValueError("JSON can't represent timezone-aware times.")
             r = o.isoformat(
                 timespec="milliseconds" if o.microsecond // 1000 else "seconds"
             )
             return r
-        elif isinstance(o, datetime.timedelta):
+        if isinstance(o, datetime.timedelta):
             return duration_iso_string(o)
-        elif isinstance(o, (decimal.Decimal, uuid.UUID, Promise)):
+        if isinstance(o, (decimal.Decimal, uuid.UUID, Promise)):
             return str(o)
-        else:
-            return super().default(o)
+        return super().default(o)

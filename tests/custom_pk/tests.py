@@ -174,11 +174,10 @@ class CustomPKTests(TestCase):
         Employee.objects.create(
             employee_code=123, first_name="Frank", last_name="Jones"
         )
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Employee.objects.create(
-                    employee_code=123, first_name="Fred", last_name="Jones"
-                )
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Employee.objects.create(
+                employee_code=123, first_name="Fred", last_name="Jones"
+            )
 
     def test_zero_non_autoincrement_pk(self):
         Employee.objects.create(employee_code=0, first_name="Frank", last_name="Jones")
@@ -205,9 +204,8 @@ class CustomPKTests(TestCase):
     def test_required_pk(self):
         # The primary key must be specified, so an error is raised if you
         # try to create an object without it.
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                Employee.objects.create(first_name="Tom", last_name="Smith")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Employee.objects.create(first_name="Tom", last_name="Smith")
 
     def test_auto_field_subclass_create(self):
         obj = CustomAutoFieldModel.objects.create()

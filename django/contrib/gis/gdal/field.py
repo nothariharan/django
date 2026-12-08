@@ -55,12 +55,11 @@ class Field(GDALBase):
                 if self.is_set
                 else None
             )
-        else:
-            return (
-                capi.get_field_as_integer(self._feat.ptr, self._index)
-                if self.is_set
-                else None
-            )
+        return (
+            capi.get_field_as_integer(self._feat.ptr, self._index)
+            if self.is_set
+            else None
+        )
 
     def as_string(self):
         "Retrieve the Field's value as a string."
@@ -88,10 +87,9 @@ class Field(GDALBase):
         )
         if status:
             return (yy, mm, dd, hh, mn, ss, tz)
-        else:
-            raise GDALException(
-                "Unable to retrieve date & time information from the field."
-            )
+        raise GDALException(
+            "Unable to retrieve date & time information from the field."
+        )
 
     # #### Field Properties ####
     @property

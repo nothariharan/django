@@ -290,8 +290,7 @@ class BaseForm(RenderableFormMixin):
                     "The argument `field` must be `None` when the `error` "
                     "argument is a dictionary."
                 )
-            else:
-                error = error.error_dict
+            error = error.error_dict
         else:
             error = {field or NON_FIELD_ERRORS: error.error_list}
 
@@ -363,7 +362,6 @@ class BaseForm(RenderableFormMixin):
         An internal hook for performing additional cleaning after form cleaning
         is complete. Used for model validation in model forms.
         """
-        pass
 
     def clean(self):
         """

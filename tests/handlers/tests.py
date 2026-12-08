@@ -63,7 +63,7 @@ class HandlerTests(SimpleTestCase):
         Non-ASCII cookies set in JavaScript are properly decoded (#20557).
         """
         environ = self.request_factory.get("/").environ
-        raw_cookie = 'want="café"'.encode("utf-8").decode("iso-8859-1")
+        raw_cookie = 'want="café"'.encode().decode("iso-8859-1")
         environ["HTTP_COOKIE"] = raw_cookie
         request = WSGIRequest(environ)
         self.assertEqual(request.COOKIES["want"], "café")
@@ -353,7 +353,7 @@ class AsyncHandlerRequestTests(SimpleTestCase):
     def test_root_path(self):
         async_request_factory = AsyncRequestFactory()
         request = async_request_factory.request(
-            **{"path": "/root/somepath/", "root_path": "/root"}
+            path="/root/somepath/", root_path="/root"
         )
         self.assertEqual(request.path, "/root/somepath/")
         self.assertEqual(request.script_name, "/root")
@@ -362,7 +362,7 @@ class AsyncHandlerRequestTests(SimpleTestCase):
     @override_settings(FORCE_SCRIPT_NAME="/FORCED_PREFIX")
     def test_force_script_name(self):
         async_request_factory = AsyncRequestFactory()
-        request = async_request_factory.request(**{"path": "/FORCED_PREFIX/somepath/"})
+        request = async_request_factory.request(path="/FORCED_PREFIX/somepath/")
         self.assertEqual(request.path, "/FORCED_PREFIX/somepath/")
         self.assertEqual(request.script_name, "/FORCED_PREFIX")
         self.assertEqual(request.path_info, "/somepath/")
@@ -372,7 +372,7 @@ class AsyncHandlerRequestTests(SimpleTestCase):
         # When path shares a textual prefix with root_path but not at a
         # segment boundary, path_info should be the full path.
         request = async_request_factory.request(
-            **{"path": "/rootprefix/somepath/", "root_path": "/root"}
+            path="/rootprefix/somepath/", root_path="/root"
         )
         self.assertEqual(request.path, "/rootprefix/somepath/")
         self.assertEqual(request.script_name, "/root")
@@ -381,7 +381,7 @@ class AsyncHandlerRequestTests(SimpleTestCase):
     def test_root_path_trailing_slash(self):
         async_request_factory = AsyncRequestFactory()
         request = async_request_factory.request(
-            **{"path": "/root/somepath/", "root_path": "/root/"}
+            path="/root/somepath/", root_path="/root/"
         )
         self.assertEqual(request.path, "/root/somepath/")
         self.assertEqual(request.script_name, "/root/")

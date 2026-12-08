@@ -231,10 +231,10 @@ class InspectDBTestCase(TestCase):
         )
 
         bool_field_type = introspected_field_types["BooleanField"]
-        assertFieldType("bool_field", "models.{}()".format(bool_field_type))
+        assertFieldType("bool_field", f"models.{bool_field_type}()")
         assertFieldType(
             "null_bool_field",
-            "models.{}(blank=True, null=True)".format(bool_field_type),
+            f"models.{bool_field_type}(blank=True, null=True)",
         )
 
         if connection.vendor != "sqlite":
@@ -387,7 +387,7 @@ class InspectDBTestCase(TestCase):
             output,
         )
         self.assertIn(
-            "prc_x = models.{}(db_column='prc(%) x')".format(integer_field_type), output
+            f"prc_x = models.{integer_field_type}(db_column='prc(%) x')", output
         )
         self.assertIn("tamaño = models.%s()" % integer_field_type, output)
 

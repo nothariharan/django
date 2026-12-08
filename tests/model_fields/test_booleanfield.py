@@ -114,9 +114,8 @@ class BooleanFieldTests(TestCase):
         self.assertFalse(boolean_field.has_default())
         b = BooleanModel()
         self.assertIsNone(b.bfield)
-        with transaction.atomic():
-            with self.assertRaises(IntegrityError):
-                b.save()
+        with transaction.atomic(), self.assertRaises(IntegrityError):
+            b.save()
 
         nb = NullBooleanModel()
         self.assertIsNone(nb.nbfield)

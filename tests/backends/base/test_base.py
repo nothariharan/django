@@ -161,7 +161,7 @@ class ExecuteWrapperTests(TestCase):
     def call_executemany(self, connection, params=None):
         # executemany() must use an update query. Make sure it does nothing
         # by putting a false condition in the WHERE clause.
-        sql = "DELETE FROM {} WHERE 0=1 AND 0=%s".format(Square._meta.db_table)
+        sql = f"DELETE FROM {Square._meta.db_table} WHERE 0=1 AND 0=%s"
         if params is None:
             params = [(i,) for i in range(3)]
         with connection.cursor() as cursor:
@@ -224,13 +224,12 @@ class ExecuteWrapperTests(TestCase):
         with (
             c.execute_wrapper(wrapper),
             c.execute_wrapper(blocker),
-            c.execute_wrapper(wrapper),
+            c.execute_wrapper(wrapper),c.cursor() as cursor
         ):
-            with c.cursor() as cursor:
-                cursor.execute("The database never sees this")
-                self.assertEqual(wrapper.call_count, 1)
-                cursor.executemany("The database never sees this %s", [("either",)])
-                self.assertEqual(wrapper.call_count, 2)
+            cursor.execute("The database never sees this")
+            self.assertEqual(wrapper.call_count, 1)
+            cursor.executemany("The database never sees this %s", [("either",)])
+            self.assertEqual(wrapper.call_count, 2)
 
     def test_wrapper_gets_sql(self):
         wrapper = self.mock_wrapper()

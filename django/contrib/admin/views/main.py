@@ -521,8 +521,7 @@ class ChangeList:
         # Remove duplicates from results, if necessary
         if filters_may_have_duplicates | search_may_have_duplicates:
             return qs.distinct()
-        else:
-            return qs
+        return qs
 
     def apply_select_related(self, qs):
         if self.list_select_related is True:

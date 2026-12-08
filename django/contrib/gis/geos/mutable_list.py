@@ -76,9 +76,8 @@ class ListMixin:
             return [
                 self._get_single_external(i) for i in range(*index.indices(len(self)))
             ]
-        else:
-            index = self._checkindex(index)
-            return self._get_single_external(index)
+        index = self._checkindex(index)
+        return self._get_single_external(index)
 
     def __delitem__(self, index):
         "Delete the item(s) at the specified index/slice."
@@ -163,7 +162,7 @@ class ListMixin:
                 return True
             if c:
                 return c
-            elif other[i] < self[i]:
+            if other[i] < self[i]:
                 return False
         return len(self) < olen
 
@@ -179,7 +178,7 @@ class ListMixin:
 
     def index(self, val):
         "Standard list index method"
-        for i in range(0, len(self)):
+        for i in range(len(self)):
             if self[i] == val:
                 return i
         raise ValueError("%s not found in object" % val)

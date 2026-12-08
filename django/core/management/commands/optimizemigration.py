@@ -66,14 +66,13 @@ class Command(BaseCommand):
             if verbosity > 0:
                 self.stdout.write("No optimizations possible.")
             return
-        else:
-            if verbosity > 0:
-                self.stdout.write(
-                    "Optimizing from %d operations to %d operations."
-                    % (len(migration.operations), len(new_operations))
-                )
-            if check:
-                sys.exit(1)
+        if verbosity > 0:
+            self.stdout.write(
+                "Optimizing from %d operations to %d operations."
+                % (len(migration.operations), len(new_operations))
+            )
+        if check:
+            sys.exit(1)
 
         # Set the new migration optimizations.
         migration.operations = new_operations

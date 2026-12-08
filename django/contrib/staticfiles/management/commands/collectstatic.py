@@ -355,7 +355,7 @@ class Command(BaseCommand):
             return self.log("Skipping '%s' (already linked earlier)" % path)
         # Delete the target file if needed or break
         if not self.delete_file(path, prefixed_path, source_storage):
-            return
+            return None
         # The full path of the source file
         source_path = source_storage.path(path)
         # Finally link the file
@@ -390,7 +390,7 @@ class Command(BaseCommand):
             return self.log("Skipping '%s' (already copied earlier)" % path)
         # Delete the target file if needed or break
         if not self.delete_file(path, prefixed_path, source_storage):
-            return
+            return None
         # The full path of the source file
         source_path = source_storage.path(path)
         # Finally start copying

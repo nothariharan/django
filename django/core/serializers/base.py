@@ -13,13 +13,11 @@ DEFER_FIELD = object()
 class SerializerDoesNotExist(KeyError):
     """The requested serializer was not found."""
 
-    pass
 
 
 class SerializationError(Exception):
     """Something bad happened during serialization."""
 
-    pass
 
 
 class DeserializationError(Exception):
@@ -161,7 +159,6 @@ class Serializer:
         """
         Called when serializing of the queryset ends.
         """
-        pass
 
     def start_object(self, obj):
         """
@@ -175,7 +172,6 @@ class Serializer:
         """
         Called when serializing of an object ends.
         """
-        pass
 
     def handle_field(self, obj, field):
         """
@@ -365,8 +361,7 @@ def deserialize_m2m_values(field, field_value, using, handle_forward_references)
                     .get_by_natural_key(*value)
                     .pk
                 )
-            else:
-                return model._meta.pk.to_python(value)
+            return model._meta.pk.to_python(value)
 
     else:
 
@@ -385,8 +380,7 @@ def deserialize_m2m_values(field, field_value, using, handle_forward_references)
     except Exception as e:
         if isinstance(e, ObjectDoesNotExist) and handle_forward_references:
             return DEFER_FIELD
-        else:
-            raise M2MDeserializationError(e, pk)
+        raise M2MDeserializationError(e, pk)
 
 
 def deserialize_fk_value(field, field_value, using, handle_forward_references):
@@ -405,8 +399,7 @@ def deserialize_fk_value(field, field_value, using, handle_forward_references):
         except ObjectDoesNotExist:
             if handle_forward_references:
                 return DEFER_FIELD
-            else:
-                raise
+            raise
         value = getattr(obj, field_name)
         # If this is a natural foreign key to an object that has a FK/O2O as
         # the foreign key, use the FK value.

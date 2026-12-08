@@ -698,14 +698,10 @@ class TestObj:
 class SimpleRowlevelBackend:
     def has_perm(self, user, perm, obj=None):
         if not obj:
-            return  # We only support row level perms
+            return None  # We only support row level perms
 
         if isinstance(obj, TestObj):
-            if user.username == "test2":
-                return True
-            elif user.is_anonymous and perm == "anon":
-                return True
-            elif not user.is_active and perm == "inactive":
+            if user.username == "test2" or user.is_anonymous and perm == "anon" or not user.is_active and perm == "inactive":
                 return True
         return False
 
@@ -729,23 +725,21 @@ class SimpleRowlevelBackend:
             return ["anon"]
         if user.username == "test2":
             return ["simple", "advanced"]
-        else:
-            return ["simple"]
+        return ["simple"]
 
     async def aget_all_permissions(self, user, obj=None):
         return self.get_all_permissions(user, obj)
 
     def get_group_permissions(self, user, obj=None):
         if not obj:
-            return  # We only support row level perms
+            return None  # We only support row level perms
 
         if not isinstance(obj, TestObj):
             return ["none"]
 
         if "test_group" in [group.name for group in user.groups.all()]:
             return ["group_perm"]
-        else:
-            return ["none"]
+        return ["none"]
 
 
 @modify_settings(

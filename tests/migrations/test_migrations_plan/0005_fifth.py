@@ -7,7 +7,6 @@ def grow_tail(x, y):
 
 def feed(x, y):
     """Feed salamander."""
-    pass
 
 
 class Migration(migrations.Migration):

@@ -125,7 +125,7 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         Return None because geometry columns are added via the
         `AddGeometryColumn` stored procedure on SpatiaLite.
         """
-        return None
+        return
 
     def get_distance(self, f, value, lookup_type):
         """
@@ -188,8 +188,7 @@ class SpatiaLiteOperations(BaseSpatialOperations, DatabaseOperations):
         """
         if self.spatial_version >= (5,):
             return self.rttopo_version()
-        else:
-            return self.lwgeom_version()
+        return self.lwgeom_version()
 
     def spatialite_version(self):
         "Return the SpatiaLite library version as a string."

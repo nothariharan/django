@@ -90,20 +90,11 @@ def templatize(src, origin=None):
                     if inplural:
                         if message_context:
                             out.write(
-                                " npgettext({p}{!r}, {p}{!r}, {p}{!r},count) ".format(
-                                    message_context,
-                                    join_tokens(singular, trimmed),
-                                    join_tokens(plural, trimmed),
-                                    p=raw_prefix,
-                                )
+                                f" npgettext({raw_prefix}{message_context!r}, {raw_prefix}{join_tokens(singular, trimmed)!r}, {raw_prefix}{join_tokens(plural, trimmed)!r},count) "
                             )
                         else:
                             out.write(
-                                " ngettext({p}{!r}, {p}{!r}, count) ".format(
-                                    join_tokens(singular, trimmed),
-                                    join_tokens(plural, trimmed),
-                                    p=raw_prefix,
-                                )
+                                f" ngettext({raw_prefix}{join_tokens(singular, trimmed)!r}, {raw_prefix}{join_tokens(plural, trimmed)!r}, count) "
                             )
                         for part in singular:
                             out.write(blankout(part, "S"))
@@ -112,18 +103,11 @@ def templatize(src, origin=None):
                     else:
                         if message_context:
                             out.write(
-                                " pgettext({p}{!r}, {p}{!r}) ".format(
-                                    message_context,
-                                    join_tokens(singular, trimmed),
-                                    p=raw_prefix,
-                                )
+                                f" pgettext({raw_prefix}{message_context!r}, {raw_prefix}{join_tokens(singular, trimmed)!r}) "
                             )
                         else:
                             out.write(
-                                " gettext({p}{!r}) ".format(
-                                    join_tokens(singular, trimmed),
-                                    p=raw_prefix,
-                                )
+                                f" gettext({raw_prefix}{join_tokens(singular, trimmed)!r}) "
                             )
                         for part in singular:
                             out.write(blankout(part, "S"))
@@ -197,13 +181,11 @@ def templatize(src, origin=None):
                         elif message_context[0] == "'":
                             message_context = message_context.strip("'")
                         out.write(
-                            " pgettext({p}{!r}, {p}{!r}) ".format(
-                                message_context, g, p=raw_prefix
-                            )
+                            f" pgettext({raw_prefix}{message_context!r}, {raw_prefix}{g!r}) "
                         )
                         message_context = None
                     else:
-                        out.write(" gettext({p}{!r}) ".format(g, p=raw_prefix))
+                        out.write(f" gettext({raw_prefix}{g!r}) ")
                 elif bmatch:
                     for fmatch in constant_re.findall(t.contents):
                         out.write(" _(%s) " % fmatch)

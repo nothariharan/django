@@ -244,18 +244,16 @@ class AppsTests(SimpleTestCase):
     def test_duplicate_labels(self):
         with self.assertRaisesMessage(
             ImproperlyConfigured, "Application labels aren't unique"
-        ):
-            with self.settings(INSTALLED_APPS=["apps.apps.PlainAppsConfig", "apps"]):
-                pass
+        ), self.settings(INSTALLED_APPS=["apps.apps.PlainAppsConfig", "apps"]):
+            pass
 
     def test_duplicate_names(self):
         with self.assertRaisesMessage(
             ImproperlyConfigured, "Application names aren't unique"
+        ), self.settings(
+            INSTALLED_APPS=["apps.apps.RelabeledAppsConfig", "apps"]
         ):
-            with self.settings(
-                INSTALLED_APPS=["apps.apps.RelabeledAppsConfig", "apps"]
-            ):
-                pass
+            pass
 
     def test_import_exception_is_not_masked(self):
         """

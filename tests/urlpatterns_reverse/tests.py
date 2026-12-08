@@ -590,9 +590,8 @@ class URLPatternReverse(SimpleTestCase):
     def test_reverse_with_invalid_query(self):
         cases = [0, False, [1, 3, 5], {1, 2, 3}]
         for query in cases:
-            with self.subTest(query=query):
-                with self.assertRaises(TypeError):
-                    print(reverse("test", query=query))
+            with self.subTest(query=query), self.assertRaises(TypeError):
+                print(reverse("test", query=query))
 
     def test_reverse_encodes_query_string(self):
         self.assertEqual(
@@ -680,9 +679,8 @@ class ResolverTests(SimpleTestCase):
         """
         test_urls = ["", "a", "\\", "."]
         for path_ in test_urls:
-            with self.subTest(path=path_):
-                with self.assertRaises(Resolver404):
-                    resolve(path_)
+            with self.subTest(path=path_), self.assertRaises(Resolver404):
+                resolve(path_)
 
     def test_404_tried_urls_have_names(self):
         """
@@ -921,9 +919,8 @@ class NamespaceTests(SimpleTestCase):
             "test-ns1:blahblah:urlobject-view",
         ]
         for name in test_urls:
-            with self.subTest(name=name):
-                with self.assertRaises(NoReverseMatch):
-                    reverse(name)
+            with self.subTest(name=name), self.assertRaises(NoReverseMatch):
+                reverse(name)
 
     def test_normal_name(self):
         """Normal lookups work as expected."""
@@ -1836,9 +1833,8 @@ class LookaheadTests(SimpleTestCase):
             "/lookbehind+/other-city/",
         ]
         for test_url in test_urls:
-            with self.subTest(url=test_url):
-                with self.assertRaises(Resolver404):
-                    resolve(test_url)
+            with self.subTest(url=test_url), self.assertRaises(Resolver404):
+                resolve(test_url)
 
     def test_valid_reverse(self):
         test_urls = [

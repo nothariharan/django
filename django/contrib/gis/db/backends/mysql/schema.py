@@ -26,12 +26,11 @@ class MySQLGISSchemaEditor(DatabaseSchemaEditor):
             sql = self._create_spatial_index_sql(model, field)
             if supports_spatial_index:
                 return [sql]
-            else:
-                logger.error(
-                    f"Cannot create SPATIAL INDEX {sql}. Only MyISAM, Aria, and InnoDB "
-                    f"support them.",
-                )
-                return []
+            logger.error(
+                f"Cannot create SPATIAL INDEX {sql}. Only MyISAM, Aria, and InnoDB "
+                f"support them.",
+            )
+            return []
         return super()._field_indexes_sql(model, field)
 
     def remove_field(self, model, field):

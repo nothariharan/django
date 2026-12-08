@@ -390,9 +390,8 @@ class MigrationExecutor:
                         through_db_table = through_db_table.casefold()
                     if through_db_table not in existing_table_names:
                         return False, project_state
-                    else:
-                        found_add_field_migration = True
-                        continue
+                    found_add_field_migration = True
+                    continue
                 with self.connection.cursor() as cursor:
                     columns = self.connection.introspection.get_table_description(
                         cursor, table

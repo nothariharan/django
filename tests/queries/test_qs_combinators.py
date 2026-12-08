@@ -95,7 +95,7 @@ class QuerySetSetOperationTests(TestCase):
         self.assertNumbersEqual(qs.order_by("num")[:1], [0])
         qs = Number.objects.union(all=True)
         self.assertNumbersEqual(qs.order_by("num")[:1], [0])
-        self.assertNumbersEqual(qs.order_by("num")[0:], list(range(0, 10)))
+        self.assertNumbersEqual(qs.order_by("num")[0:], list(range(10)))
 
     def test_union_all_none_slice(self):
         qs = Number.objects.filter(id__in=[])

@@ -182,12 +182,10 @@ class LayerMapping:
         if fid_range:
             if isinstance(fid_range, (tuple, list)):
                 return slice(*fid_range)
-            elif isinstance(fid_range, slice):
+            if isinstance(fid_range, slice):
                 return fid_range
-            else:
-                raise TypeError
-        else:
-            return None
+            raise TypeError
+        return None
 
     def check_layer(self):
         """
@@ -322,8 +320,7 @@ class LayerMapping:
 
         if not sr:
             raise LayerMapError("No source reference system defined.")
-        else:
-            return sr
+        return sr
 
     def check_unique(self, unique):
         "Check the `unique` keyword parameter -- may be a sequence or string."
@@ -383,8 +380,7 @@ class LayerMapping:
         """
         if isinstance(self.unique, str):
             return {self.unique: kwargs[self.unique]}
-        else:
-            return {fld: kwargs[fld] for fld in self.unique}
+        return {fld: kwargs[fld] for fld in self.unique}
 
     # Verification routines used in constructing model keyword arguments.
     def verify_ogr_field(self, ogr_field, model_field):
@@ -632,7 +628,7 @@ class LayerMapping:
                     # Something borked the validation
                     if strict:
                         raise
-                    elif not silent:
+                    if not silent:
                         stream.write(
                             "Ignoring Feature ID %s because: %s\n" % (feat.fid, msg)
                         )
@@ -686,7 +682,7 @@ class LayerMapping:
                                 )
                                 stream.write("%s\n" % kwargs)
                             raise
-                        elif not silent:
+                        if not silent:
                             stream.write(
                                 "Failed to save %s:\n %s\nContinuing\n" % (kwargs, msg)
                             )

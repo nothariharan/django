@@ -1334,13 +1334,12 @@ class FormattingTests(SimpleTestCase):
                 with self.settings(USE_THOUSAND_SEPARATOR=True, THOUSAND_SEPARATOR="."):
                     self.assertEqual(sanitize_separators("12\xa0345"), "12\xa0345")
 
-        with self.settings(USE_THOUSAND_SEPARATOR=True):
-            with patch_formats(
-                get_language(), THOUSAND_SEPARATOR=".", DECIMAL_SEPARATOR=","
-            ):
-                self.assertEqual(sanitize_separators("10.234"), "10234")
-                # Suspicion that user entered dot as decimal separator (#22171)
-                self.assertEqual(sanitize_separators("10.10"), "10.10")
+        with self.settings(USE_THOUSAND_SEPARATOR=True), patch_formats(
+            get_language(), THOUSAND_SEPARATOR=".", DECIMAL_SEPARATOR=","
+        ):
+            self.assertEqual(sanitize_separators("10.234"), "10234")
+            # Suspicion that user entered dot as decimal separator (#22171)
+            self.assertEqual(sanitize_separators("10.10"), "10.10")
 
         with translation.override(None):
             with self.settings(DECIMAL_SEPARATOR=","):

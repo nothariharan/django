@@ -87,10 +87,9 @@ class ExtractorTests(POFileAssertionMixin, RunInTmpDirMixin, SimpleTestCase):
             return self.assertRegex(
                 po_contents, pattern, '"%s" not found in final .po file.' % needle
             )
-        else:
-            return self.assertNotRegex(
-                po_contents, pattern, '"%s" shouldn\'t be in final .po file.' % needle
-            )
+        return self.assertNotRegex(
+            po_contents, pattern, '"%s" shouldn\'t be in final .po file.' % needle
+        )
 
     def _get_token_line_number(self, path, token):
         with open(path) as f:
@@ -163,9 +162,8 @@ class BasicExtractorTests(ExtractorTests):
         with mock.patch(
             "django.core.management.commands.makemessages.sys.argv",
             ["manage.py", "makemessages"],
-        ):
-            with self.assertRaisesRegex(CommandError, msg):
-                management.call_command("makemessages")
+        ), self.assertRaisesRegex(CommandError, msg):
+            management.call_command("makemessages")
 
     def test_valid_locale(self):
         out = StringIO()
@@ -402,10 +400,10 @@ class BasicExtractorTests(ExtractorTests):
                 minor_part
             ) in "abcdefgh":  # Iterate from #7.1a to #7.1h template markers
                 self.assertIn(
-                    'msgctxt "context #7.1{}"'.format(minor_part), po_contents
+                    f'msgctxt "context #7.1{minor_part}"', po_contents
                 )
                 self.assertMsgId(
-                    "Translatable literal #7.1{}".format(minor_part), po_contents
+                    f"Translatable literal #7.1{minor_part}", po_contents
                 )
 
             # {% blocktranslate %}

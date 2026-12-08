@@ -1,5 +1,5 @@
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone, UTC
 
 from django.db import NotSupportedError, connection
 from django.db.models.functions import UUID4, UUID7
@@ -40,10 +40,10 @@ class TestUUID(TestCase):
     @skipUnlessDBFeature("supports_uuid7_function_shift")
     def test_uuid7_shift(self):
         shift = timedelta(minutes=1)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         m = UUIDModel.objects.create(uuid=UUID7(shift))
         ts = int.from_bytes(m.uuid.bytes[:6])
-        uuid_timestamp = datetime.fromtimestamp(ts / 1000, tz=timezone.utc)
+        uuid_timestamp = datetime.fromtimestamp(ts / 1000, tz=UTC)
         self.assertAlmostEqual(
             (uuid_timestamp - now).total_seconds(), shift.total_seconds(), places=1
         )
@@ -52,11 +52,11 @@ class TestUUID(TestCase):
     def test_uuid7_shift_duration_field(self):
         shift = timedelta(minutes=1)
         m = UUIDModel.objects.create(shift=shift)
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         UUIDModel.objects.update(uuid=UUID7("shift"))
         m.refresh_from_db()
         ts = int.from_bytes(m.uuid.bytes[:6])
-        uuid_timestamp = datetime.fromtimestamp(ts / 1000, tz=timezone.utc)
+        uuid_timestamp = datetime.fromtimestamp(ts / 1000, tz=UTC)
         self.assertAlmostEqual(
             (uuid_timestamp - now).total_seconds(), shift.total_seconds(), places=1
         )

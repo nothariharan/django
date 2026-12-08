@@ -133,9 +133,8 @@ def load_backend(backend_name):
                 "is one of:\n"
                 "    %s" % (backend_name, ", ".join(backend_reprs))
             ) from e_user
-        else:
-            # If there's some other error, this must be an error in Django
-            raise
+        # If there's some other error, this must be an error in Django
+        raise
 
 
 class ConnectionHandler(BaseConnectionHandler):

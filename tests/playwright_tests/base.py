@@ -32,7 +32,7 @@ class PlaywrightTestCaseMeta(type(LiveServerTestCase)):
             name.startswith("test") and callable(value) for name, value in attrs.items()
         ):
             return test_class
-        elif test_class.browsers:
+        if test_class.browsers:
             # Reuse the created test class to make it browser-specific.
             # We can't rename it to include the browser name or create a
             # subclass like we do with the remaining browsers as it would

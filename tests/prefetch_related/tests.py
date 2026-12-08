@@ -394,15 +394,14 @@ class PrefetchRelatedTests(TestDataMixin, TestCase):
         """
         add_q = Query.add_q
         for relation in ["authors", "first_time_authors"]:
-            with self.subTest(relation=relation):
-                with mock.patch.object(
-                    Query,
-                    "add_q",
-                    autospec=True,
-                    side_effect=lambda self, q, reuse_all: add_q(self, q),
-                ) as add_q_mock:
-                    list(Book.objects.prefetch_related(relation))
-                    self.assertEqual(add_q_mock.call_count, 1)
+            with self.subTest(relation=relation), mock.patch.object(
+                Query,
+                "add_q",
+                autospec=True,
+                side_effect=lambda self, q, reuse_all: add_q(self, q),
+            ) as add_q_mock:
+                list(Book.objects.prefetch_related(relation))
+                self.assertEqual(add_q_mock.call_count, 1)
 
     def test_named_values_list(self):
         qs = Author.objects.prefetch_related("books")

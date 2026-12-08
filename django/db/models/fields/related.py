@@ -444,7 +444,7 @@ class RelatedField(FieldCacheMixin, Field):
         descriptor_filter = self.get_extra_descriptor_filter(obj)
         if isinstance(descriptor_filter, dict):
             return base_q & Q(**descriptor_filter)
-        elif descriptor_filter:
+        if descriptor_filter:
             return base_q & descriptor_filter
         return base_q
 
@@ -725,22 +725,21 @@ class ForeignObject(RelatedField):
                         id="fields.E310",
                     )
                 ]
-            else:
-                field_name = self.foreign_related_fields[0].name
-                model_name = self.remote_field.model.__name__
-                return [
-                    checks.Error(
-                        f"'{model_name}.{field_name}' must be unique because it is "
-                        "referenced by a foreign key.",
-                        hint=(
-                            "Add unique=True to this field or add a "
-                            "UniqueConstraint (without condition) in the model "
-                            "Meta.constraints."
-                        ),
-                        obj=self,
-                        id="fields.E311",
-                    )
-                ]
+            field_name = self.foreign_related_fields[0].name
+            model_name = self.remote_field.model.__name__
+            return [
+                checks.Error(
+                    f"'{model_name}.{field_name}' must be unique because it is "
+                    "referenced by a foreign key.",
+                    hint=(
+                        "Add unique=True to this field or add a "
+                        "UniqueConstraint (without condition) in the model "
+                        "Meta.constraints."
+                    ),
+                    obj=self,
+                    id="fields.E311",
+                )
+            ]
         return []
 
     def deconstruct(self):
@@ -885,7 +884,7 @@ class ForeignObject(RelatedField):
         A parallel method is get_extra_descriptor_filter() which is used in
         instance.fieldname related object fetching.
         """
-        return None
+        return
 
     def get_path_info(self, filtered_relation=None):
         """Get path from this field to the related model."""
@@ -1278,8 +1277,7 @@ class ForeignKey(ForeignObject):
             )
         ):
             return None
-        else:
-            return self.target_field.get_db_prep_save(value, connection=connection)
+        return self.target_field.get_db_prep_save(value, connection=connection)
 
     def get_db_prep_value(self, value, connection, prepared=False):
         return self.target_field.get_db_prep_value(value, connection, prepared)
@@ -2043,11 +2041,10 @@ class ManyToManyField(RelatedField):
         """
         if self.remote_field.through is not None:
             return self.remote_field.through._meta.db_table
-        elif self.db_table:
+        if self.db_table:
             return self.db_table
-        else:
-            m2m_table_name = "%s_%s" % (utils.strip_quotes(opts.db_table), self.name)
-            return utils.truncate_name(m2m_table_name, connection.ops.max_name_length())
+        m2m_table_name = "%s_%s" % (utils.strip_quotes(opts.db_table), self.name)
+        return utils.truncate_name(m2m_table_name, connection.ops.max_name_length())
 
     def _get_m2m_attr(self, related, attr):
         """
@@ -2093,8 +2090,7 @@ class ManyToManyField(RelatedField):
                     if found:
                         setattr(self, cache_attr, getattr(f, attr))
                         break
-                    else:
-                        found = True
+                    found = True
                 elif link_field_name is None or link_field_name == f.name:
                     setattr(self, cache_attr, getattr(f, attr))
                     break

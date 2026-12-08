@@ -101,8 +101,7 @@ class Feed:
                 )
             if code.co_argcount == 2:  # one argument is 'self'
                 return attr(obj)
-            else:
-                return attr()
+            return attr()
         return attr
 
     def feed_extra_kwargs(self, obj):

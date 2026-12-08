@@ -30,10 +30,9 @@ class PostGISAdapter:
 
         if proto == ISQLQuote:
             return self
-        else:
-            raise Exception(
-                "Error implementing psycopg2 protocol. Is psycopg2 installed?"
-            )
+        raise Exception(
+            "Error implementing psycopg2 protocol. Is psycopg2 installed?"
+        )
 
     def __eq__(self, other):
         return isinstance(other, PostGISAdapter) and self.ewkb == other.ewkb
@@ -58,6 +57,5 @@ class PostGISAdapter:
                 b"ST_GeogFromWKB" if self.geography else b"ST_GeomFromEWKB",
                 sql.quote(self.ewkb).encode(),
             )
-        else:
-            # For rasters, add explicit type cast to WKB string.
-            return b"'%s'::raster" % self.ewkb.hex().encode()
+        # For rasters, add explicit type cast to WKB string.
+        return b"'%s'::raster" % self.ewkb.hex().encode()

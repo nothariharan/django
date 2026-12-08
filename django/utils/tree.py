@@ -103,7 +103,7 @@ class Node:
             self.connector = conn_type
             self.children = [obj, data]
             return data
-        elif (
+        if (
             isinstance(data, Node)
             and not data.negated
             and (data.connector == conn_type or len(data) == 1)
@@ -115,11 +115,10 @@ class Node:
             # the squashing, as it would alter self.connector.
             self.children.extend(data.children)
             return self
-        else:
-            # We could use perhaps additional logic here to see if some
-            # children could be used for pushdown here.
-            self.children.append(data)
-            return data
+        # We could use perhaps additional logic here to see if some
+        # children could be used for pushdown here.
+        self.children.append(data)
+        return data
 
     def negate(self):
         """Negate the sense of the root connector."""

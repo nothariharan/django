@@ -563,7 +563,7 @@ class GenericInlineModelAdminTest(SimpleTestCase):
                 if hasattr(request, "name"):
                     if request.name == "alternate":
                         return self.inlines[:1]
-                    elif request.name == "media":
+                    if request.name == "media":
                         return self.inlines[1:2]
                 return []
 

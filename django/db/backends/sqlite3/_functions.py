@@ -144,15 +144,15 @@ def _sqlite_date_trunc(lookup_type, dt, tzname, conn_tzname):
         return None
     if lookup_type == "year":
         return f"{dt.year:04d}-01-01"
-    elif lookup_type == "quarter":
+    if lookup_type == "quarter":
         month_in_quarter = dt.month - (dt.month - 1) % 3
         return f"{dt.year:04d}-{month_in_quarter:02d}-01"
-    elif lookup_type == "month":
+    if lookup_type == "month":
         return f"{dt.year:04d}-{dt.month:02d}-01"
-    elif lookup_type == "week":
+    if lookup_type == "week":
         dt -= timedelta(days=dt.weekday())
         return f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d}"
-    elif lookup_type == "day":
+    if lookup_type == "day":
         return f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d}"
     raise ValueError(f"Unsupported lookup type: {lookup_type!r}")
 
@@ -170,9 +170,9 @@ def _sqlite_time_trunc(lookup_type, dt, tzname, conn_tzname):
         dt = dt_parsed
     if lookup_type == "hour":
         return f"{dt.hour:02d}:00:00"
-    elif lookup_type == "minute":
+    if lookup_type == "minute":
         return f"{dt.hour:02d}:{dt.minute:02d}:00"
-    elif lookup_type == "second":
+    if lookup_type == "second":
         return f"{dt.hour:02d}:{dt.minute:02d}:{dt.second:02d}"
     raise ValueError(f"Unsupported lookup type: {lookup_type!r}")
 
@@ -197,16 +197,15 @@ def _sqlite_datetime_extract(lookup_type, dt, tzname=None, conn_tzname=None):
         return None
     if lookup_type == "week_day":
         return (dt.isoweekday() % 7) + 1
-    elif lookup_type == "iso_week_day":
+    if lookup_type == "iso_week_day":
         return dt.isoweekday()
-    elif lookup_type == "week":
+    if lookup_type == "week":
         return dt.isocalendar().week
-    elif lookup_type == "quarter":
+    if lookup_type == "quarter":
         return ceil(dt.month / 3)
-    elif lookup_type == "iso_year":
+    if lookup_type == "iso_year":
         return dt.isocalendar().year
-    else:
-        return getattr(dt, lookup_type)
+    return getattr(dt, lookup_type)
 
 
 def _sqlite_datetime_trunc(lookup_type, dt, tzname, conn_tzname):
@@ -215,24 +214,24 @@ def _sqlite_datetime_trunc(lookup_type, dt, tzname, conn_tzname):
         return None
     if lookup_type == "year":
         return f"{dt.year:04d}-01-01 00:00:00"
-    elif lookup_type == "quarter":
+    if lookup_type == "quarter":
         month_in_quarter = dt.month - (dt.month - 1) % 3
         return f"{dt.year:04d}-{month_in_quarter:02d}-01 00:00:00"
-    elif lookup_type == "month":
+    if lookup_type == "month":
         return f"{dt.year:04d}-{dt.month:02d}-01 00:00:00"
-    elif lookup_type == "week":
+    if lookup_type == "week":
         dt -= timedelta(days=dt.weekday())
         return f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d} 00:00:00"
-    elif lookup_type == "day":
+    if lookup_type == "day":
         return f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d} 00:00:00"
-    elif lookup_type == "hour":
+    if lookup_type == "hour":
         return f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d} {dt.hour:02d}:00:00"
-    elif lookup_type == "minute":
+    if lookup_type == "minute":
         return (
             f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d} "
             f"{dt.hour:02d}:{dt.minute:02d}:00"
         )
-    elif lookup_type == "second":
+    if lookup_type == "second":
         return (
             f"{dt.year:04d}-{dt.month:02d}-{dt.day:02d} "
             f"{dt.hour:02d}:{dt.minute:02d}:{dt.second:02d}"
@@ -254,8 +253,7 @@ def _sqlite_prepare_dtdelta_param(conn, param):
     if conn in ["+", "-"]:
         if isinstance(param, int):
             return timedelta(0, 0, param)
-        else:
-            return typecast_timestamp(param)
+        return typecast_timestamp(param)
     return param
 
 

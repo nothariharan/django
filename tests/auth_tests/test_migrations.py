@@ -207,9 +207,8 @@ class ProxyModelWithSameAppLabelTests(TransactionTestCase):
             codename="display_proxys",
             name="May display proxys information",
         )
-        with captured_stdout() as stdout:
-            with connection.schema_editor() as editor:
-                update_proxy_permissions.update_proxy_model_permissions(apps, editor)
+        with captured_stdout() as stdout, connection.schema_editor() as editor:
+            update_proxy_permissions.update_proxy_model_permissions(apps, editor)
         self.assertIn(
             "A problem arose migrating proxy model permissions", stdout.getvalue()
         )

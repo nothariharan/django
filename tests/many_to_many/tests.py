@@ -70,9 +70,8 @@ class ManyToManyTests(TestCase):
             "'Publication' instance expected, got <Article: Django lets you create web "
             "apps easily>"
         )
-        with self.assertRaisesMessage(TypeError, msg):
-            with transaction.atomic():
-                a6.publications.add(a5)
+        with self.assertRaisesMessage(TypeError, msg), transaction.atomic():
+            a6.publications.add(a5)
 
         # Add a Publication directly via publications.add by using keyword
         # arguments.

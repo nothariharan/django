@@ -226,10 +226,9 @@ class WeekMixin:
         week_format = self.get_week_format()
         if week_format in {"%W", "%V"}:  # week starts on Monday
             return date.weekday()
-        elif week_format == "%U":  # week starts on Sunday
+        if week_format == "%U":  # week starts on Sunday
             return (date.weekday() + 1) % 7
-        else:
-            raise ValueError("unknown week format: %s" % week_format)
+        raise ValueError("unknown week format: %s" % week_format)
 
 
 class DateMixin:
@@ -294,9 +293,8 @@ class DateMixin:
                 "%s__gte" % date_field: since,
                 "%s__lt" % date_field: until,
             }
-        else:
-            # Skip self._make_date_lookup_arg, it's a no-op in this branch.
-            return {date_field: date}
+        # Skip self._make_date_lookup_arg, it's a no-op in this branch.
+        return {date_field: date}
 
 
 class BaseDateListView(MultipleObjectMixin, DateMixin, View):
@@ -770,54 +768,51 @@ def _get_next_prev(generic_view, date, is_previous, period):
 
         if allow_future or result <= timezone_today():
             return result
-        else:
-            return None
+        return None
 
     # Otherwise, we'll need to go to the database to look for an object
     # whose date_field is at least (greater than/less than) the given
     # naive result
+    # Construct a lookup and an ordering depending on whether we're doing
+    # a previous date or a next date lookup.
+    if is_previous:
+        lookup = {"%s__lt" % date_field: generic_view._make_date_lookup_arg(start)}
+        ordering = "-%s" % date_field
     else:
-        # Construct a lookup and an ordering depending on whether we're doing
-        # a previous date or a next date lookup.
-        if is_previous:
-            lookup = {"%s__lt" % date_field: generic_view._make_date_lookup_arg(start)}
-            ordering = "-%s" % date_field
-        else:
-            lookup = {"%s__gte" % date_field: generic_view._make_date_lookup_arg(end)}
-            ordering = date_field
+        lookup = {"%s__gte" % date_field: generic_view._make_date_lookup_arg(end)}
+        ordering = date_field
 
-        # Filter out objects in the future if appropriate.
-        if not allow_future:
-            # Fortunately, to match the implementation of allow_future,
-            # we need __lte, which doesn't conflict with __lt above.
-            if generic_view.uses_datetime_field:
-                now = timezone.now()
-            else:
-                now = timezone_today()
-            lookup["%s__lte" % date_field] = now
-
-        qs = generic_view.get_queryset().filter(**lookup).order_by(ordering)
-
-        # Snag the first object from the queryset; if it doesn't exist that
-        # means there's no next/previous link available.
-        try:
-            result = getattr(qs[0], date_field)
-        except IndexError:
-            return None
-
-        # Convert datetimes to dates in the current time zone.
+    # Filter out objects in the future if appropriate.
+    if not allow_future:
+        # Fortunately, to match the implementation of allow_future,
+        # we need __lte, which doesn't conflict with __lt above.
         if generic_view.uses_datetime_field:
-            if settings.USE_TZ:
-                result = timezone.localtime(result)
-            result = result.date()
+            now = timezone.now()
+        else:
+            now = timezone_today()
+        lookup["%s__lte" % date_field] = now
 
-        # Return the first day of the period.
-        return get_current(result)
+    qs = generic_view.get_queryset().filter(**lookup).order_by(ordering)
+
+    # Snag the first object from the queryset; if it doesn't exist that
+    # means there's no next/previous link available.
+    try:
+        result = getattr(qs[0], date_field)
+    except IndexError:
+        return None
+
+    # Convert datetimes to dates in the current time zone.
+    if generic_view.uses_datetime_field:
+        if settings.USE_TZ:
+            result = timezone.localtime(result)
+        result = result.date()
+
+    # Return the first day of the period.
+    return get_current(result)
 
 
 def timezone_today():
     """Return the current date in the current time zone."""
     if settings.USE_TZ:
         return timezone.localdate()
-    else:
-        return datetime.date.today()
+    return datetime.date.today()

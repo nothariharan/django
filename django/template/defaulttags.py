@@ -59,8 +59,7 @@ class AutoEscapeControlNode(Node):
         context.autoescape = old_setting
         if self.setting:
             return mark_safe(output)
-        else:
-            return output
+        return output
 
 
 class CommentNode(Node):
@@ -78,21 +77,19 @@ class CsrfTokenNode(Node):
         if csrf_token:
             if csrf_token == "NOTPROVIDED":
                 return format_html("")
-            else:
-                return format_html(
-                    '<input type="hidden" name="csrfmiddlewaretoken" value="{}">',
-                    csrf_token,
-                )
-        else:
-            # It's very probable that the token is missing because of
-            # misconfiguration, so we raise a warning
-            if settings.DEBUG:
-                warnings.warn(
-                    "A {% csrf_token %} was used in a template, but the context "
-                    "did not provide the value. This is usually caused by not "
-                    "using RequestContext."
-                )
-            return ""
+            return format_html(
+                '<input type="hidden" name="csrfmiddlewaretoken" value="{}">',
+                csrf_token,
+            )
+        # It's very probable that the token is missing because of
+        # misconfiguration, so we raise a warning
+        if settings.DEBUG:
+            warnings.warn(
+                "A {% csrf_token %} was used in a template, but the context "
+                "did not provide the value. This is usually caused by not "
+                "using RequestContext."
+            )
+        return ""
 
 
 class CycleNode(Node):
@@ -235,9 +232,7 @@ class ForNode(Node):
                     # Check loop variable count before unpacking
                     if num_loopvars != len_item:
                         raise ValueError(
-                            "Need {} values to unpack in for loop; got {}. ".format(
-                                num_loopvars, len_item
-                            ),
+                            f"Need {num_loopvars} values to unpack in for loop; got {len_item}. ",
                         )
                     unpacked_vars = dict(zip(self.loopvars, item))
                     pop_context = True
@@ -285,7 +280,7 @@ class IfChangedNode(Node):
             state_frame[self] = compare_to
             # render true block if not already rendered
             return nodelist_true_output or self.nodelist_true.render(context)
-        elif self.nodelist_false:
+        if self.nodelist_false:
             return self.nodelist_false.render(context)
         return ""
 
@@ -298,10 +293,9 @@ class IfChangedNode(Node):
             # When there is a loop-in-loop, the state is bound to the inner
             # loop, so it resets when the outer loop continues.
             return context["forloop"]
-        else:
-            # Using ifchanged outside loops. Effectively this is a no-op
-            # because the state is associated with 'self'.
-            return context.render_context
+        # Using ifchanged outside loops. Effectively this is a no-op
+        # because the state is associated with 'self'.
+        return context.render_context
 
 
 class IfNode(Node):
@@ -348,8 +342,7 @@ class LoremNode(Node):
             count = 1
         if self.method == "w":
             return words(count, common=self.common)
-        else:
-            paras = paragraphs(count, common=self.common)
+        paras = paragraphs(count, common=self.common)
         if self.method == "p":
             paras = ["<p>%s</p>" % p for p in paras]
         return "\n\n".join(paras)
@@ -518,10 +511,9 @@ class URLNode(Node):
         if self.asvar:
             context[self.asvar] = url
             return ""
-        else:
-            if context.autoescape:
-                url = conditional_escape(url)
-            return url
+        if context.autoescape:
+            url = conditional_escape(url)
+        return url
 
 
 class VerbatimNode(Node):
@@ -561,8 +553,7 @@ class WidthRatioNode(Node):
         if self.asvar:
             context[self.asvar] = result
             return ""
-        else:
-            return result
+        return result
 
 
 class WithNode(Node):
@@ -1014,9 +1005,7 @@ def do_if(parser, token):
     # {% endif %}
     if token.contents != "endif":
         raise TemplateSyntaxError(
-            'Malformed template tag at line {}: "{}"'.format(
-                token.lineno, token.contents
-            )
+            f'Malformed template tag at line {token.lineno}: "{token.contents}"'
         )
 
     return IfNode(conditions_nodelists)

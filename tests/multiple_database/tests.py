@@ -2077,8 +2077,7 @@ class AntiPetRouter:
     def allow_migrate(self, db, app_label, model_name=None, **hints):
         if db == "other":
             return model_name == "pet"
-        else:
-            return model_name != "pet"
+        return model_name != "pet"
 
 
 class FixtureTestCase(TestCase):
@@ -2270,18 +2269,16 @@ class RouterAttributeErrorTestCase(TestCase):
         b = Book.objects.create(
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
-        with self.override_router():
-            with self.assertRaises(AttributeError):
-                Book.objects.get(pk=b.pk)
+        with self.override_router(), self.assertRaises(AttributeError):
+            Book.objects.get(pk=b.pk)
 
     def test_attribute_error_save(self):
         "The AttributeError from AttributeErrorRouter bubbles up"
         dive = Book()
         dive.title = "Dive into Python"
         dive.published = datetime.date(2009, 5, 4)
-        with self.override_router():
-            with self.assertRaises(AttributeError):
-                dive.save()
+        with self.override_router(), self.assertRaises(AttributeError):
+            dive.save()
 
     def test_attribute_error_delete(self):
         "The AttributeError from AttributeErrorRouter bubbles up"
@@ -2291,9 +2288,8 @@ class RouterAttributeErrorTestCase(TestCase):
         p = Person.objects.create(name="Marty Alchin")
         b.authors.set([p])
         b.editor = p
-        with self.override_router():
-            with self.assertRaises(AttributeError):
-                b.delete()
+        with self.override_router(), self.assertRaises(AttributeError):
+            b.delete()
 
     def test_attribute_error_m2m(self):
         "The AttributeError from AttributeErrorRouter bubbles up"
@@ -2301,9 +2297,8 @@ class RouterAttributeErrorTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         p = Person.objects.create(name="Marty Alchin")
-        with self.override_router():
-            with self.assertRaises(AttributeError):
-                b.authors.set([p])
+        with self.override_router(), self.assertRaises(AttributeError):
+            b.authors.set([p])
 
 
 class ModelMetaRouter:
@@ -2406,9 +2401,8 @@ class RouteForWriteTestCase(TestCase):
     def test_fk_delete(self):
         owner = Person.objects.create(name="Someone")
         pet = Pet.objects.create(name="fido", owner=owner)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                pet.owner.delete()
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            pet.owner.delete()
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Person)
@@ -2417,9 +2411,8 @@ class RouteForWriteTestCase(TestCase):
     def test_reverse_fk_delete(self):
         owner = Person.objects.create(name="Someone")
         to_del_qs = owner.pet_set.all()
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                to_del_qs.delete()
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            to_del_qs.delete()
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Pet)
@@ -2427,9 +2420,8 @@ class RouteForWriteTestCase(TestCase):
 
     def test_reverse_fk_get_or_create(self):
         owner = Person.objects.create(name="Someone")
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                owner.pet_set.get_or_create(name="fido")
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            owner.pet_set.get_or_create(name="fido")
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Pet)
@@ -2438,9 +2430,8 @@ class RouteForWriteTestCase(TestCase):
     def test_reverse_fk_update(self):
         owner = Person.objects.create(name="Someone")
         Pet.objects.create(name="fido", owner=owner)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                owner.pet_set.update(name="max")
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            owner.pet_set.update(name="max")
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Pet)
@@ -2451,9 +2442,8 @@ class RouteForWriteTestCase(TestCase):
         book = Book.objects.create(
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                book.authors.add(auth)
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            book.authors.add(auth)
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book.authors.through)
@@ -2465,9 +2455,8 @@ class RouteForWriteTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         book.authors.add(auth)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                book.authors.clear()
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            book.authors.clear()
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book.authors.through)
@@ -2479,9 +2468,8 @@ class RouteForWriteTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         book.authors.add(auth)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                book.authors.all().delete()
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            book.authors.all().delete()
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Person)
@@ -2492,9 +2480,8 @@ class RouteForWriteTestCase(TestCase):
         book = Book.objects.create(
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                book.authors.get_or_create(name="Someone else")
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            book.authors.get_or_create(name="Someone else")
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book)
@@ -2506,9 +2493,8 @@ class RouteForWriteTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         book.authors.add(auth)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                book.authors.remove(auth)
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            book.authors.remove(auth)
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book.authors.through)
@@ -2520,9 +2506,8 @@ class RouteForWriteTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         book.authors.add(auth)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                book.authors.update(name="Different")
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            book.authors.update(name="Different")
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Person)
@@ -2533,9 +2518,8 @@ class RouteForWriteTestCase(TestCase):
         book = Book.objects.create(
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                auth.book_set.add(book)
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            auth.book_set.add(book)
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book.authors.through)
@@ -2547,9 +2531,8 @@ class RouteForWriteTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         book.authors.add(auth)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                auth.book_set.clear()
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            auth.book_set.clear()
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book.authors.through)
@@ -2561,9 +2544,8 @@ class RouteForWriteTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         book.authors.add(auth)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                auth.book_set.all().delete()
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            auth.book_set.all().delete()
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book)
@@ -2572,11 +2554,10 @@ class RouteForWriteTestCase(TestCase):
     def test_reverse_m2m_get_or_create(self):
         auth = Person.objects.create(name="Someone")
         Book.objects.create(title="Pro Django", published=datetime.date(2008, 12, 16))
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                auth.book_set.get_or_create(
-                    title="New Book", published=datetime.datetime.now()
-                )
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            auth.book_set.get_or_create(
+                title="New Book", published=datetime.datetime.now()
+            )
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Person)
@@ -2588,9 +2569,8 @@ class RouteForWriteTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         book.authors.add(auth)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                auth.book_set.remove(book)
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            auth.book_set.remove(book)
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book.authors.through)
@@ -2602,9 +2582,8 @@ class RouteForWriteTestCase(TestCase):
             title="Pro Django", published=datetime.date(2008, 12, 16)
         )
         book.authors.add(auth)
-        with self.assertRaises(RouterUsed) as cm:
-            with self.override_router():
-                auth.book_set.update(title="Different")
+        with self.assertRaises(RouterUsed) as cm, self.override_router():
+            auth.book_set.update(title="Different")
         e = cm.exception
         self.assertEqual(e.mode, RouterUsed.WRITE)
         self.assertEqual(e.model, Book)

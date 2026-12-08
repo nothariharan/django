@@ -42,7 +42,6 @@ class TestHashedFiles:
         Assert post conditions for a test are met. Must be manually called at
         the end of each test.
         """
-        pass
 
     def test_template_tag_return(self):
         self.assertStaticRaises(

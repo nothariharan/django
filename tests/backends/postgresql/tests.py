@@ -61,20 +61,17 @@ class Tests(TestCase):
             "Django was unable to create a connection to the 'postgres' "
             "database and will use the first PostgreSQL database instead."
         )
-        with self.assertWarnsMessage(RuntimeWarning, msg):
-            with mock.patch(
-                "django.db.backends.base.base.BaseDatabaseWrapper.connect",
-                side_effect=mocked_connect,
-                autospec=True,
-            ):
-                with mock.patch.object(
-                    connection,
-                    "settings_dict",
-                    {**connection.settings_dict, "NAME": "postgres"},
-                ):
-                    with connection._nodb_cursor() as cursor:
-                        self.assertIs(cursor.closed, False)
-                        self.assertIsNotNone(cursor.db.connection)
+        with self.assertWarnsMessage(RuntimeWarning, msg), mock.patch(
+            "django.db.backends.base.base.BaseDatabaseWrapper.connect",
+            side_effect=mocked_connect,
+            autospec=True,
+        ), mock.patch.object(
+            connection,
+            "settings_dict",
+            {**connection.settings_dict, "NAME": "postgres"},
+        ), connection._nodb_cursor() as cursor:
+            self.assertIs(cursor.closed, False)
+            self.assertIsNotNone(cursor.db.connection)
         self.assertIs(cursor.closed, True)
         self.assertIsNone(cursor.db.connection)
         self.assertIsNotNone(cursor.db.settings_dict["NAME"])
@@ -82,15 +79,13 @@ class Tests(TestCase):
             cursor.db.settings_dict["NAME"], connections["other"].settings_dict["NAME"]
         )
         # Cursor is yielded only for the first PostgreSQL database.
-        with self.assertWarnsMessage(RuntimeWarning, msg):
-            with mock.patch(
-                "django.db.backends.base.base.BaseDatabaseWrapper.connect",
-                side_effect=mocked_connect,
-                autospec=True,
-            ):
-                with connection._nodb_cursor() as cursor:
-                    self.assertIs(cursor.closed, False)
-                    self.assertIsNotNone(cursor.db.connection)
+        with self.assertWarnsMessage(RuntimeWarning, msg), mock.patch(
+            "django.db.backends.base.base.BaseDatabaseWrapper.connect",
+            side_effect=mocked_connect,
+            autospec=True,
+        ), connection._nodb_cursor() as cursor:
+            self.assertIs(cursor.closed, False)
+            self.assertIsNotNone(cursor.db.connection)
 
     def test_nodb_cursor_raises_postgres_authentication_failure(self):
         """
@@ -571,10 +566,9 @@ class Tests(TestCase):
     @unittest.skipUnless(is_psycopg3, "psycopg3 specific test")
     def test_copy_cursors(self):
         copy_sql = "COPY django_session TO STDOUT (FORMAT CSV, HEADER)"
-        with connection.cursor() as cursor:
-            with cursor.copy(copy_sql) as copy:
-                for row in copy:
-                    pass
+        with connection.cursor() as cursor, cursor.copy(copy_sql) as copy:
+            for row in copy:
+                pass
         self.assertEqual([q["sql"] for q in connection.queries], [copy_sql])
 
     def test_get_database_version(self):

@@ -44,10 +44,8 @@ class Tests(TestCase):
                 Item.objects.aggregate(aggregate("last_modified"))
             with self.assertRaisesMessage(NotSupportedError, msg):
                 Item.objects.aggregate(
-                    **{
-                        "complex": aggregate("last_modified")
+                    complex=aggregate("last_modified")
                         + aggregate("last_modified")
-                    }
                 )
 
     def test_distinct_aggregation(self):

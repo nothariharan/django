@@ -258,11 +258,10 @@ class ImmediateBackendTestCase(SimpleTestCase):
                     "QUEUES": ["queue-1"],
                 }
             }
+        ), self.assertRaisesMessage(
+            InvalidTask, "Queue 'unknown_queue' is not valid for backend"
         ):
-            with self.assertRaisesMessage(
-                InvalidTask, "Queue 'unknown_queue' is not valid for backend"
-            ):
-                task_with_custom_queue_name.enqueue()
+            task_with_custom_queue_name.enqueue()
 
     async def test_validate_on_aenqueue(self):
         task_with_custom_queue_name = test_tasks.noop_task.using(
@@ -276,11 +275,10 @@ class ImmediateBackendTestCase(SimpleTestCase):
                     "QUEUES": ["queue-1"],
                 }
             }
+        ), self.assertRaisesMessage(
+            InvalidTask, "Queue 'unknown_queue' is not valid for backend"
         ):
-            with self.assertRaisesMessage(
-                InvalidTask, "Queue 'unknown_queue' is not valid for backend"
-            ):
-                await task_with_custom_queue_name.aenqueue()
+            await task_with_custom_queue_name.aenqueue()
 
 
 class ImmediateBackendTransactionTestCase(TransactionTestCase):

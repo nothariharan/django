@@ -707,7 +707,6 @@ class Manager(Employee):
     A multi-layer MTI child.
     """
 
-    pass
 
 
 class Bonus(models.Model):

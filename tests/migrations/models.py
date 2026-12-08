@@ -28,7 +28,6 @@ class Unserializable:
     An object that migration doesn't know how to serialize.
     """
 
-    pass
 
 
 class UnserializableModel(models.Model):
@@ -45,7 +44,6 @@ class UnmigratedModel(models.Model):
     if its migrations directory has not been repointed)
     """
 
-    pass
 
 
 class EmptyManager(models.Manager):

@@ -366,7 +366,7 @@ class ListMixinTest(SimpleTestCase):
         del ul[: len(ul) - ul._minlength]
 
         ul._maxlength = 4
-        for i in range(0, ul._maxlength - len(ul)):
+        for i in range(ul._maxlength - len(ul)):
             with self.subTest(i=i):
                 ul.append(i)
         with self.assertRaisesMessage(ValueError, "Cannot have more than 4 items"):

@@ -224,8 +224,7 @@ def to_language(locale):
     p = locale.find("_")
     if p >= 0:
         return locale[:p].lower() + "-" + locale[p + 1 :].lower()
-    else:
-        return locale.lower()
+    return locale.lower()
 
 
 def to_locale(language):

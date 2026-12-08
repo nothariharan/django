@@ -341,7 +341,7 @@ class BaseExpression:
         try:
             return self.output_field
         except OutputFieldIsNoneError:
-            return
+            return None
 
     def _resolve_output_field(self):
         """
@@ -390,11 +390,11 @@ class BaseExpression:
             return lambda value, expression, connection: (
                 None if value is None else float(value)
             )
-        elif internal_type.endswith("IntegerField"):
+        if internal_type.endswith("IntegerField"):
             return lambda value, expression, connection: (
                 None if value is None else int(value)
             )
-        elif internal_type == "DecimalField":
+        if internal_type == "DecimalField":
             return lambda value, expression, connection: (
                 None if value is None else Decimal(value)
             )
@@ -733,10 +733,10 @@ class CombinedExpression(SQLiteNumericMixin, Expression):
         self.rhs = rhs
 
     def __repr__(self):
-        return "<{}: {}>".format(self.__class__.__name__, self)
+        return f"<{self.__class__.__name__}: {self}>"
 
     def __str__(self):
-        return "{} {} {}".format(self.lhs, self.connector, self.rhs)
+        return f"{self.lhs} {self.connector} {self.rhs}"
 
     def get_source_expressions(self):
         return [self.lhs, self.rhs]
@@ -892,7 +892,7 @@ class F(Combinable):
         self.name = name
 
     def __repr__(self):
-        return "{}({})".format(self.__class__.__name__, self.name)
+        return f"{self.__class__.__name__}({self.name})"
 
     def __getitem__(self, subscript):
         return Sliced(self, subscript)
@@ -1081,8 +1081,8 @@ class Func(SQLiteNumericMixin, Expression):
             extra = ", ".join(
                 str(key) + "=" + str(val) for key, val in sorted(extra.items())
             )
-            return "{}({}, {})".format(self.__class__.__name__, args, extra)
-        return "{}({})".format(self.__class__.__name__, args)
+            return f"{self.__class__.__name__}({args}, {extra})"
+        return f"{self.__class__.__name__}({args})"
 
     def _get_repr_options(self):
         """Return a dict of extra __init__() options to include in the repr."""
@@ -1275,7 +1275,7 @@ class RawSQL(Expression):
         super().__init__(output_field=output_field)
 
     def __repr__(self):
-        return "{}({}, {})".format(self.__class__.__name__, self.sql, self.params)
+        return f"{self.__class__.__name__}({self.sql}, {self.params})"
 
     def as_sql(self, compiler, connection):
         return "(%s)" % self.sql, self.params
@@ -1455,7 +1455,7 @@ class Ref(Expression):
         self.refs, self.source = refs, source
 
     def __repr__(self):
-        return "{}({}, {})".format(self.__class__.__name__, self.refs, self.source)
+        return f"{self.__class__.__name__}({self.refs}, {self.source})"
 
     def get_source_expressions(self):
         return [self.source]
@@ -1536,7 +1536,7 @@ class OrderByList(ExpressionList):
             if not param:
                 return None
             return cls(*param)
-        elif isinstance(param, str) or hasattr(param, "resolve_expression"):
+        if isinstance(param, str) or hasattr(param, "resolve_expression"):
             return cls(param)
         raise ValueError(
             f"{context} must be either a string reference to a "
@@ -1574,7 +1574,7 @@ class ExpressionWrapper(SQLiteNumericMixin, Expression):
         return compiler.compile(self.expression)
 
     def __repr__(self):
-        return "{}({})".format(self.__class__.__name__, self.expression)
+        return f"{self.__class__.__name__}({self.expression})"
 
     @property
     def allowed_default(self):
@@ -1628,7 +1628,7 @@ class NegatedExpression(ExpressionWrapper):
             # Avoid double wrapping.
             and expression_supported_in_where_clause(self.expression)
         ):
-            sql = "CASE WHEN {} THEN 1 ELSE 0 END".format(sql)
+            sql = f"CASE WHEN {sql} THEN 1 ELSE 0 END"
         return sql, params
 
 
@@ -1898,7 +1898,7 @@ class Exists(Subquery):
         # (e.g. Oracle) doesn't support boolean expression in SELECT or GROUP
         # BY list.
         if not compiler.connection.features.supports_boolean_expr_in_select_clause:
-            sql = "CASE WHEN {} THEN 1 ELSE 0 END".format(sql)
+            sql = f"CASE WHEN {sql} THEN 1 ELSE 0 END"
         return sql, params
 
     def as_sql(self, compiler, *args, **kwargs):
@@ -1931,9 +1931,7 @@ class OrderBy(Expression):
         self.expression = expression
 
     def __repr__(self):
-        return "{}({}, descending={})".format(
-            self.__class__.__name__, self.expression, self.descending
-        )
+        return f"{self.__class__.__name__}({self.expression}, descending={self.descending})"
 
     def set_source_expressions(self, exprs):
         self.expression = exprs[0]

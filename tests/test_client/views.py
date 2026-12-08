@@ -42,22 +42,21 @@ def trace_view(request):
     """
     if request.method.upper() != "TRACE":
         return HttpResponseNotAllowed("TRACE")
-    elif request.body:
+    if request.body:
         return HttpResponseBadRequest("TRACE requests MUST NOT include an entity")
-    else:
-        protocol = request.META["SERVER_PROTOCOL"]
-        t = Template(
-            "{{ method }} {{ uri }} {{ version }}",
-            name="TRACE Template",
-        )
-        c = Context(
-            {
-                "method": request.method,
-                "uri": request.path,
-                "version": protocol,
-            }
-        )
-        return HttpResponse(t.render(c))
+    protocol = request.META["SERVER_PROTOCOL"]
+    t = Template(
+        "{{ method }} {{ uri }} {{ version }}",
+        name="TRACE Template",
+    )
+    c = Context(
+        {
+            "method": request.method,
+            "uri": request.path,
+            "version": protocol,
+        }
+    )
+    return HttpResponse(t.render(c))
 
 
 def put_view(request):
@@ -134,7 +133,7 @@ def json_view(request):
     if request.META.get("CONTENT_TYPE") != "application/json":
         return HttpResponse()
 
-    t = Template("Viewing {} page. With data {{ data }}.".format(request.method))
+    t = Template(f"Viewing {request.method} page. With data {{ data }}.")
     data = json.loads(request.body.decode("utf-8"))
     c = Context({"data": data})
     return HttpResponse(t.render(c))

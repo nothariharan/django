@@ -94,9 +94,9 @@ class RangeField(CheckPostgresInstalledMixin, models.Field):
     def get_prep_value(self, value):
         if value is None:
             return None
-        elif isinstance(value, Range):
+        if isinstance(value, Range):
             return value
-        elif isinstance(value, (list, tuple)):
+        if isinstance(value, (list, tuple)):
             return self.range_type(value[0], value[1])
         return value
 
@@ -256,7 +256,7 @@ class DateTimeRangeContains(PostgresOperatorLookup):
             )
         ):
             cast_internal_type = self.lhs.output_field.base_field.get_internal_type()
-            cast_sql = "::{}".format(connection.data_types.get(cast_internal_type))
+            cast_sql = f"::{connection.data_types.get(cast_internal_type)}"
         return "%s%s" % (sql, cast_sql), params
 
 

@@ -156,8 +156,7 @@ class BaseSpatialField(Field):
         srid = obj.srid  # SRID of given geometry.
         if srid is None or self.srid == -1 or (srid == -1 and self.srid != -1):
             return self.srid
-        else:
-            return srid
+        return srid
 
     def get_db_prep_value(self, value, connection, *args, **kwargs):
         if value is None:

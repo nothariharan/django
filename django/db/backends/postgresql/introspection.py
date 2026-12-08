@@ -56,9 +56,9 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         ):
             if field_type == "IntegerField":
                 return "AutoField"
-            elif field_type == "BigIntegerField":
+            if field_type == "BigIntegerField":
                 return "BigAutoField"
-            elif field_type == "SmallIntegerField":
+            if field_type == "SmallIntegerField":
                 return "SmallAutoField"
         return field_type
 

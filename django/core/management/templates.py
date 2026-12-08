@@ -242,19 +242,18 @@ class TemplateCommand(BaseCommand):
         """
         if template is None:
             return os.path.join(django.__path__[0], "conf", subdir)
+        template = template.removeprefix("file://")
+        expanded_template = os.path.expanduser(template)
+        expanded_template = os.path.normpath(expanded_template)
+        if os.path.isdir(expanded_template):
+            return expanded_template
+        if self.is_url(template):
+            # downloads the file and returns the path
+            absolute_path = self.download(template)
         else:
-            template = template.removeprefix("file://")
-            expanded_template = os.path.expanduser(template)
-            expanded_template = os.path.normpath(expanded_template)
-            if os.path.isdir(expanded_template):
-                return expanded_template
-            if self.is_url(template):
-                # downloads the file and returns the path
-                absolute_path = self.download(template)
-            else:
-                absolute_path = os.path.abspath(expanded_template)
-            if os.path.exists(absolute_path):
-                return self.extract(absolute_path)
+            absolute_path = os.path.abspath(expanded_template)
+        if os.path.exists(absolute_path):
+            return self.extract(absolute_path)
 
         raise CommandError(
             "couldn't handle %s template %s." % (self.app_or_project, template)
@@ -263,32 +262,20 @@ class TemplateCommand(BaseCommand):
     def validate_name(self, name, name_or_dir="name"):
         if name is None:
             raise CommandError(
-                "you must provide {an} {app} name".format(
-                    an=self.a_or_an,
-                    app=self.app_or_project,
-                )
+                f"you must provide {self.a_or_an} {self.app_or_project} name"
             )
         # Check it's a valid directory name.
         if not name.isidentifier():
             raise CommandError(
-                "'{name}' is not a valid {app} {type}. Please make sure the "
-                "{type} is a valid identifier.".format(
-                    name=name,
-                    app=self.app_or_project,
-                    type=name_or_dir,
-                )
+                f"'{name}' is not a valid {self.app_or_project} {name_or_dir}. Please make sure the "
+                f"{name_or_dir} is a valid identifier."
             )
         # Check that __spec__ doesn't exist.
         if find_spec(name) is not None:
             raise CommandError(
-                "'{name}' conflicts with the name of an existing Python "
-                "module and cannot be used as {an} {app} {type}. Please try "
-                "another {type}.".format(
-                    name=name,
-                    an=self.a_or_an,
-                    app=self.app_or_project,
-                    type=name_or_dir,
-                )
+                f"'{name}' conflicts with the name of an existing Python "
+                f"module and cannot be used as {self.a_or_an} {self.app_or_project} {name_or_dir}. Please try "
+                f"another {name_or_dir}."
             )
 
     def download(self, url):

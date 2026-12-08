@@ -234,10 +234,9 @@ class TaskResult:
         """
         if self.status == TaskResultStatus.SUCCESSFUL:
             return self._return_value
-        elif self.status == TaskResultStatus.FAILED:
+        if self.status == TaskResultStatus.FAILED:
             raise ValueError("Task failed")
-        else:
-            raise ValueError("Task has not finished yet")
+        raise ValueError("Task has not finished yet")
 
     @property
     def is_finished(self):

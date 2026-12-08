@@ -86,7 +86,7 @@ class WhereNode(tree.Node):
             # qualify as long as no conditional aggregation is involved.
             if not where_parts or (where_parts and not must_group_by):
                 return None, None, self
-            elif where_parts:
+            if where_parts:
                 # In theory this should only be enforced when dealing with
                 # where_parts containing predicates against multi-valued
                 # relationships that could affect aggregation results but this
@@ -166,13 +166,11 @@ class WhereNode(tree.Node):
             if empty_needed == 0:
                 if self.negated:
                     raise FullResultSet
-                else:
-                    raise EmptyResultSet
+                raise EmptyResultSet
             if full_needed == 0:
                 if self.negated:
                     raise EmptyResultSet
-                else:
-                    raise FullResultSet
+                raise FullResultSet
         conn = " %s " % self.connector
         sql_string = conn.join(result)
         if not sql_string:

@@ -141,7 +141,7 @@ class LiveServerTestCaseSetupTest(LiveServerBase):
 
     @classmethod
     def check_allowed_hosts(cls, expected):
-        if settings.ALLOWED_HOSTS != expected:
+        if expected != settings.ALLOWED_HOSTS:
             raise RuntimeError(f"{settings.ALLOWED_HOSTS} != {expected}")
 
     @classmethod

@@ -221,9 +221,8 @@ class LoaderTests(TestCase):
     def test_load_import_error(self):
         with override_settings(
             MIGRATION_MODULES={"migrations": "import_error_package"}
-        ):
-            with self.assertRaises(ImportError):
-                MigrationLoader(connection)
+        ), self.assertRaises(ImportError):
+            MigrationLoader(connection)
 
     def test_load_module_file(self):
         with override_settings(

@@ -2183,7 +2183,6 @@ class ConstraintsTests(TestCase):
             field1 = models.IntegerField()
 
         class Child(Parent):
-            pass
 
             class Meta:
                 constraints = [

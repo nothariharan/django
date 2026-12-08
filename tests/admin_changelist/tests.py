@@ -82,11 +82,11 @@ def build_tbody_html(obj, href, field_name, extra_fields):
     return (
         "<tbody><tr>"
         '<td class="action-checkbox">'
-        '<input type="checkbox" name="_selected_action" value="{}" '
-        'class="action-select" aria-label="Select this object for an action - {}"></td>'
-        '<th class="field-name"><a href="{}">{}</a></th>'
-        "{}</tr></tbody>"
-    ).format(obj.pk, str(obj), href, field_name, extra_fields)
+        f'<input type="checkbox" name="_selected_action" value="{obj.pk}" '
+        f'class="action-select" aria-label="Select this object for an action - {str(obj)}"></td>'
+        f'<th class="field-name"><a href="{href}">{field_name}</a></th>'
+        f"{extra_fields}</tr></tbody>"
+    )
 
 
 @override_settings(ROOT_URLCONF="admin_changelist.urls")
@@ -507,9 +507,8 @@ class ChangeListTests(TestCase):
         }
         with mock.patch(
             "django.contrib.admin.ModelAdmin.log_change", side_effect=DatabaseError
-        ):
-            with self.assertRaises(DatabaseError):
-                self.client.post(changelist_url, data)
+        ), self.assertRaises(DatabaseError):
+            self.client.post(changelist_url, data)
         # Original values are preserved.
         a.refresh_from_db()
         self.assertEqual(a.load, 4)
@@ -521,9 +520,8 @@ class ChangeListTests(TestCase):
         with mock.patch(
             "django.contrib.admin.ModelAdmin.log_change",
             side_effect=[None, DatabaseError],
-        ):
-            with self.assertRaises(DatabaseError):
-                self.client.post(changelist_url, data)
+        ), self.assertRaises(DatabaseError):
+            self.client.post(changelist_url, data)
         # Original values are preserved.
         a.refresh_from_db()
         self.assertEqual(a.load, 4)

@@ -924,7 +924,7 @@ class ModelPaginationTests(TestCase):
         object_list = ObjectList()
         msg = (
             "Pagination may yield inconsistent results with an unordered "
-            "object_list: {!r}.".format(object_list)
+            f"object_list: {object_list!r}."
         )
         with self.assertWarnsMessage(UnorderedObjectListWarning, msg):
             Paginator(object_list, 5)
@@ -940,7 +940,7 @@ class ModelPaginationTests(TestCase):
         object_list = ObjectList()
         msg = (
             "Pagination may yield inconsistent results with an unordered "
-            "object_list: {!r}.".format(object_list)
+            f"object_list: {object_list!r}."
         )
         with self.assertWarnsMessage(UnorderedObjectListWarning, msg):
             AsyncPaginator(object_list, 5)

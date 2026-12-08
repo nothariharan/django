@@ -688,7 +688,7 @@ class WriterTests(SimpleTestCase):
             ),
         )
         self.assertSerializedResultEqual(
-            datetime.datetime(2012, 1, 1, 1, 1, tzinfo=datetime.timezone.utc),
+            datetime.datetime(2012, 1, 1, 1, 1, tzinfo=datetime.UTC),
             (
                 "datetime.datetime(2012, 1, 1, 1, 1, tzinfo=datetime.timezone.utc)",
                 {"import datetime"},
@@ -1250,7 +1250,7 @@ class WriterTests(SimpleTestCase):
         instance = DeconstructibleArbitrary(
             **{"kebab-case": 1, "my_list": [1, 2, 3], "123foo": {"456bar": set()}},
             regular="kebab-case",
-            **{"simple": 1, "complex": 3.1416},
+            simple=1, complex=3.1416,
         )
         string, imports = MigrationWriter.serialize(instance)
         self.assertEqual(

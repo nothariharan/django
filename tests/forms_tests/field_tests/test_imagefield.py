@@ -83,9 +83,8 @@ class ImageFieldTest(FormFieldAssertionsMixin, SimpleTestCase):
             f.clean(img_file)
         with TemporaryUploadedFile(
             "not_an_image_tmp.png", "text/plain", 1, "utf-8"
-        ) as tmp_file:
-            with self.assertRaisesMessage(ValidationError, msg):
-                f.clean(tmp_file)
+        ) as tmp_file, self.assertRaisesMessage(ValidationError, msg):
+            f.clean(tmp_file)
 
     def test_widget_attrs_default_accept(self):
         f = ImageField()

@@ -122,9 +122,8 @@ class Jinja2Tests(TemplateStringsTests):
         with mock.patch(
             "jinja2.environment.Template.render",
             side_effect=jinja2.TemplateSyntaxError("", 1, filename="nonexistent.html"),
-        ):
-            with self.assertRaises(TemplateSyntaxError) as e:
-                template.render(context={})
+        ), self.assertRaises(TemplateSyntaxError) as e:
+            template.render(context={})
         debug = e.exception.template_debug
         self.assertEqual(debug["after"], "")
         self.assertEqual(debug["before"], "")

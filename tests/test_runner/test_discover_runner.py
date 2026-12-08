@@ -821,7 +821,7 @@ class DiscoverRunnerGetDatabasesTests(SimpleTestCase):
         databases, output = self.get_databases(
             ["test_runner_apps.databases.tests.AllDatabasesTests"]
         )
-        self.assertEqual(databases, {alias: False for alias in connections})
+        self.assertEqual(databases, dict.fromkeys(connections, False))
         self.assertNotIn(self.skip_msg, output)
 
     def test_default_and_other(self):

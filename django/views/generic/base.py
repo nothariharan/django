@@ -159,8 +159,7 @@ class View:
                 return response
 
             return func()
-        else:
-            return response
+        return response
 
     def options(self, request, *args, **kwargs):
         """Handle responding to requests for the OPTIONS HTTP verb."""
@@ -174,8 +173,7 @@ class View:
                 return response
 
             return func()
-        else:
-            return response
+        return response
 
     def _allowed_methods(self):
         return [m.upper() for m in self.http_method_names if hasattr(self, m)]
@@ -215,8 +213,7 @@ class TemplateResponseMixin:
                 "TemplateResponseMixin requires either a definition of "
                 "'template_name' or an implementation of 'get_template_names()'"
             )
-        else:
-            return [self.template_name]
+        return [self.template_name]
 
 
 class TemplateView(TemplateResponseMixin, ContextMixin, View):
@@ -266,12 +263,10 @@ class RedirectView(View):
                 return HttpResponsePermanentRedirect(
                     url, preserve_request=self.preserve_request
                 )
-            else:
-                return HttpResponseRedirect(url, preserve_request=self.preserve_request)
-        else:
-            response = HttpResponseGone()
-            log_response("Gone: %s", request.path, response=response, request=request)
-            return response
+            return HttpResponseRedirect(url, preserve_request=self.preserve_request)
+        response = HttpResponseGone()
+        log_response("Gone: %s", request.path, response=response, request=request)
+        return response
 
     def head(self, request, *args, **kwargs):
         return self.get(request, *args, **kwargs)

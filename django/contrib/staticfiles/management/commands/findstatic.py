@@ -38,11 +38,9 @@ class Command(LabelCommand):
                     file_list,
                     searched_locations,
                 )
-            else:
-                return "\n".join(result)
-        else:
-            message = ["No matching file found for '%s'." % path]
-            if verbosity >= 2:
-                message.append(searched_locations)
-            if verbosity >= 1:
-                self.stderr.write("\n".join(message))
+            return "\n".join(result)
+        message = ["No matching file found for '%s'." % path]
+        if verbosity >= 2:
+            message.append(searched_locations)
+        if verbosity >= 1:
+            self.stderr.write("\n".join(message))

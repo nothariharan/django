@@ -325,7 +325,7 @@ class Field(RegisterLookupMixin):
                     id="fields.E001",
                 )
             ]
-        elif LOOKUP_SEP in self.name:
+        if LOOKUP_SEP in self.name:
             return [
                 checks.Error(
                     'Field names must not contain "%s".' % LOOKUP_SEP,
@@ -333,7 +333,7 @@ class Field(RegisterLookupMixin):
                     id="fields.E002",
                 )
             ]
-        elif self.name == "pk":
+        if self.name == "pk":
             return [
                 checks.Error(
                     "'pk' is a reserved word that cannot be used as a field name.",
@@ -341,8 +341,7 @@ class Field(RegisterLookupMixin):
                     id="fields.E003",
                 )
             ]
-        else:
-            return []
+        return []
 
     @classmethod
     def _choices_is_value(cls, value):
@@ -468,8 +467,7 @@ class Field(RegisterLookupMixin):
                     id="fields.E006",
                 )
             ]
-        else:
-            return []
+        return []
 
     def _check_db_comment(self, databases=None, **kwargs):
         if not self.db_comment or not databases:
@@ -513,8 +511,7 @@ class Field(RegisterLookupMixin):
                     id="fields.E007",
                 )
             ]
-        else:
-            return []
+        return []
 
     def _check_backend_specific_checks(self, databases=None, **kwargs):
         if databases is None:
@@ -533,11 +530,8 @@ class Field(RegisterLookupMixin):
                     checks.Error(
                         "All 'validators' must be callable.",
                         hint=(
-                            "validators[{i}] ({repr}) isn't a function or "
-                            "instance of a validator class.".format(
-                                i=i,
-                                repr=repr(validator),
-                            )
+                            f"validators[{i}] ({repr(validator)}) isn't a function or "
+                            "instance of a validator class."
                         ),
                         obj=self,
                         id="fields.E008",
@@ -559,7 +553,7 @@ class Field(RegisterLookupMixin):
                     id=self.system_check_removed_details.get("id", "fields.EXXX"),
                 )
             ]
-        elif self.system_check_deprecated_details is not None:
+        if self.system_check_deprecated_details is not None:
             return [
                 checks.Warning(
                     self.system_check_deprecated_details.get(
@@ -730,14 +724,13 @@ class Field(RegisterLookupMixin):
                 and not hasattr(other, "model")
             ):
                 return self.creation_counter < other.creation_counter
-            elif hasattr(self, "model") != hasattr(other, "model"):
+            if hasattr(self, "model") != hasattr(other, "model"):
                 return not hasattr(self, "model")  # Order no-model fields first
-            else:
-                # creation_counter's are equal, compare only models.
-                return (self.model._meta.app_label, self.model._meta.model_name) < (
-                    other.model._meta.app_label,
-                    other.model._meta.model_name,
-                )
+            # creation_counter's are equal, compare only models.
+            return (self.model._meta.app_label, self.model._meta.model_name) < (
+                other.model._meta.app_label,
+                other.model._meta.model_name,
+            )
         return NotImplemented
 
     def __hash__(self):
@@ -1255,8 +1248,7 @@ class CharField(Field):
     def description(self):
         if self.max_length is not None:
             return _("String (up to %(max_length)s)")
-        else:
-            return _("String (unlimited)")
+        return _("String (unlimited)")
 
     def check(self, **kwargs):
         databases = kwargs.get("databases") or []
@@ -1281,7 +1273,7 @@ class CharField(Field):
                     id="fields.E120",
                 )
             ]
-        elif (
+        if (
             not isinstance(self.max_length, int)
             or isinstance(self.max_length, bool)
             or self.max_length <= 0
@@ -1293,8 +1285,7 @@ class CharField(Field):
                     id="fields.E121",
                 )
             ]
-        else:
-            return []
+        return []
 
     def _check_db_collation(self, databases):
         errors = []
@@ -1419,8 +1410,7 @@ class DateTimeCheckMixin:
                     id="fields.E160",
                 )
             ]
-        else:
-            return []
+        return []
 
     def _check_fix_default_value(self):
         return []
@@ -1553,8 +1543,7 @@ class DateField(DateTimeCheckMixin, Field):
             value = datetime.date.today()
             setattr(model_instance, self.attname, value)
             return value
-        else:
-            return super().pre_save(model_instance, add)
+        return super().pre_save(model_instance, add)
 
     def contribute_to_class(self, cls, name, **kwargs):
         super().contribute_to_class(cls, name, **kwargs)
@@ -1693,8 +1682,7 @@ class DateTimeField(DateField):
             value = timezone.now()
             setattr(model_instance, self.attname, value)
             return value
-        else:
-            return super().pre_save(model_instance, add)
+        return super().pre_save(model_instance, add)
 
     # contribute_to_class is inherited from DateField, it registers
     # get_next_by_FOO and get_prev_by_FOO
@@ -1789,7 +1777,7 @@ class DecimalField(Field):
                             id="fields.E130",
                         )
                     ]
-                elif self.max_digits is not None:
+                if self.max_digits is not None:
                     return [
                         checks.Error(
                             "DecimalField’s max_digits and decimal_places must both "
@@ -1832,7 +1820,7 @@ class DecimalField(Field):
                             id="fields.E132",
                         )
                     ]
-                elif self.decimal_places is not None:
+                if self.decimal_places is not None:
                     return [
                         checks.Error(
                             "DecimalField’s max_digits and decimal_places must both "
@@ -2429,8 +2417,7 @@ class PositiveIntegerRelDbTypeMixin:
         """
         if connection.features.related_fields_match_type:
             return self.db_type(connection)
-        else:
-            return self.integer_field_class().db_type(connection=connection)
+        return self.integer_field_class().db_type(connection=connection)
 
 
 class PositiveBigIntegerField(PositiveIntegerRelDbTypeMixin, BigIntegerField):
@@ -2684,8 +2671,7 @@ class TimeField(DateTimeCheckMixin, Field):
             value = datetime.datetime.now().time()
             setattr(model_instance, self.attname, value)
             return value
-        else:
-            return super().pre_save(model_instance, add)
+        return super().pre_save(model_instance, add)
 
     def get_prep_value(self, value):
         value = super().get_prep_value(value)
@@ -2887,8 +2873,7 @@ class AutoFieldMixin:
                     id="fields.E100",
                 ),
             ]
-        else:
-            return []
+        return []
 
     def deconstruct(self):
         name, path, args, kwargs = super().deconstruct()

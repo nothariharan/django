@@ -227,7 +227,7 @@ def walk_to_end(ch, input_iter):
     for ch, escaped in input_iter:
         if escaped:
             continue
-        elif ch == "(":
+        if ch == "(":
             nesting += 1
         elif ch == ")":
             if not nesting:
@@ -347,8 +347,7 @@ def _lazy_re_compile(regex, flags=0):
         # Compile the regex if it was not passed pre-compiled.
         if isinstance(regex, (str, bytes)):
             return re.compile(regex, flags)
-        else:
-            assert not flags, "flags must be empty if regex is passed pre-compiled"
-            return regex
+        assert not flags, "flags must be empty if regex is passed pre-compiled"
+        return regex
 
     return SimpleLazyObject(_compile)

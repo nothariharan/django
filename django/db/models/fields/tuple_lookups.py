@@ -86,10 +86,10 @@ class TupleLookupMixin:
     def get_lhs_str(self):
         if isinstance(self.lhs, ColPairs):
             return repr(self.lhs.field.name)
-        elif isinstance(self.lhs, Iterable):
+        if isinstance(self.lhs, Iterable):
             names = ", ".join(repr(f.name) for f in self.lhs)
             return f"({names})"
-        elif hasattr(self.lhs, "name"):
+        if hasattr(self.lhs, "name"):
             return repr(self.lhs.name)
         return repr(self.lhs)
 
@@ -115,16 +115,14 @@ class TupleLookupMixin:
                 for col, val in zip(self.lhs, self.rhs)
             ]
             return compiler.compile(Tuple(*args))
-        else:
-            sql, params = compiler.compile(self.rhs)
-            if isinstance(self.rhs, ColPairs):
-                return "(%s)" % sql, params
-            elif isinstance(self.rhs, Query):
-                return super().process_rhs(compiler, connection)
-            else:
-                raise ValueError(
-                    "Composite field lookups only work with composite expressions."
-                )
+        sql, params = compiler.compile(self.rhs)
+        if isinstance(self.rhs, ColPairs):
+            return "(%s)" % sql, params
+        if isinstance(self.rhs, Query):
+            return super().process_rhs(compiler, connection)
+        raise ValueError(
+            "Composite field lookups only work with composite expressions."
+        )
 
     def get_fallback_sql(self, compiler, connection):
         raise NotImplementedError(
@@ -392,7 +390,7 @@ class TupleIn(TupleLookupMixin, In):
                 models.Q(*[Exact(col, val) for col, val in zip(self.lhs, rhs_exprs)])
             )
             return compiler.compile(Exists(rhs))
-        elif not self.rhs_is_direct_value():
+        if not self.rhs_is_direct_value():
             return super(TupleLookupMixin, self).as_sql(compiler, connection)
 
         # e.g.: (a, b, c) in [(x1, y1, z1), (x2, y2, z2)] as SQL:

@@ -7,4 +7,3 @@ class UnmigratedModel(models.Model):
     if its migrations directory has not been repointed)
     """
 
-    pass

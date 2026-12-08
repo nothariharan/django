@@ -77,24 +77,24 @@ class MigrationAutodetector:
         """
         if isinstance(obj, list):
             return [self.deep_deconstruct(value) for value in obj]
-        elif isinstance(obj, tuple):
+        if isinstance(obj, tuple):
             return tuple(self.deep_deconstruct(value) for value in obj)
-        elif isinstance(obj, dict):
+        if isinstance(obj, dict):
             return {key: self.deep_deconstruct(value) for key, value in obj.items()}
-        elif isinstance(obj, functools.partial):
+        if isinstance(obj, functools.partial):
             return (
                 obj.func,
                 self.deep_deconstruct(obj.args),
                 self.deep_deconstruct(obj.keywords),
             )
-        elif isinstance(obj, COMPILED_REGEX_TYPE):
+        if isinstance(obj, COMPILED_REGEX_TYPE):
             return RegexObject(obj)
-        elif isinstance(obj, type):
+        if isinstance(obj, type):
             # If this is a type that implements 'deconstruct' as an instance
             # method, avoid treating this as being deconstructible itself - see
             # #22951
             return obj
-        elif hasattr(obj, "deconstruct"):
+        if hasattr(obj, "deconstruct"):
             deconstructed = obj.deconstruct()
             if isinstance(obj, models.Field):
                 # we have a field which also returns a name
@@ -105,8 +105,7 @@ class MigrationAutodetector:
                 [self.deep_deconstruct(value) for value in args],
                 {key: self.deep_deconstruct(value) for key, value in kwargs.items()},
             )
-        else:
-            return obj
+        return obj
 
     def only_relation_agnostic_fields(self, fields):
         """
@@ -330,43 +329,42 @@ class MigrationAutodetector:
                                     break
                             if not deps_satisfied:
                                 break
+                            if is_swappable_dep:
+                                operation_dependencies.add(
+                                    (
+                                        original_dep.app_label,
+                                        original_dep.model_name,
+                                    )
+                                )
+                            elif dep.app_label in self.migrations:
+                                operation_dependencies.add(
+                                    (
+                                        dep.app_label,
+                                        self.migrations[dep.app_label][-1].name,
+                                    )
+                                )
                             else:
-                                if is_swappable_dep:
-                                    operation_dependencies.add(
-                                        (
-                                            original_dep.app_label,
-                                            original_dep.model_name,
+                                # If we can't find the other app, we add a
+                                # first/last dependency, but only if we've
+                                # already been through once and checked
+                                # everything.
+                                if chop_mode:
+                                    # If the app already exists, we add a
+                                    # dependency on the last migration, as
+                                    # we don't know which migration
+                                    # contains the target field. If it's
+                                    # not yet migrated or has no
+                                    # migrations, we use __first__.
+                                    if graph and graph.leaf_nodes(dep.app_label):
+                                        operation_dependencies.add(
+                                            graph.leaf_nodes(dep.app_label)[0]
                                         )
-                                    )
-                                elif dep.app_label in self.migrations:
-                                    operation_dependencies.add(
-                                        (
-                                            dep.app_label,
-                                            self.migrations[dep.app_label][-1].name,
-                                        )
-                                    )
-                                else:
-                                    # If we can't find the other app, we add a
-                                    # first/last dependency, but only if we've
-                                    # already been through once and checked
-                                    # everything.
-                                    if chop_mode:
-                                        # If the app already exists, we add a
-                                        # dependency on the last migration, as
-                                        # we don't know which migration
-                                        # contains the target field. If it's
-                                        # not yet migrated or has no
-                                        # migrations, we use __first__.
-                                        if graph and graph.leaf_nodes(dep.app_label):
-                                            operation_dependencies.add(
-                                                graph.leaf_nodes(dep.app_label)[0]
-                                            )
-                                        else:
-                                            operation_dependencies.add(
-                                                (dep.app_label, "__first__")
-                                            )
                                     else:
-                                        deps_satisfied = False
+                                        operation_dependencies.add(
+                                            (dep.app_label, "__first__")
+                                        )
+                                else:
+                                    deps_satisfied = False
                     if deps_satisfied:
                         chopped.append(operation)
                         dependencies.update(operation_dependencies)
@@ -456,7 +454,7 @@ class MigrationAutodetector:
                 and operation.name_lower == dependency.model_name_lower
             )
         # Created field
-        elif (
+        if (
             dependency.field_name is not None
             and dependency.type == OperationDependency.Type.CREATE
         ):
@@ -470,7 +468,7 @@ class MigrationAutodetector:
                 and operation.name_lower == dependency.field_name_lower
             )
         # Removed field
-        elif (
+        if (
             dependency.field_name is not None
             and dependency.type == OperationDependency.Type.REMOVE
         ):
@@ -480,7 +478,7 @@ class MigrationAutodetector:
                 and operation.name_lower == dependency.field_name_lower
             )
         # Removed model
-        elif (
+        if (
             dependency.field_name is None
             and dependency.type == OperationDependency.Type.REMOVE
         ):
@@ -489,7 +487,7 @@ class MigrationAutodetector:
                 and operation.name_lower == dependency.model_name_lower
             )
         # Field being altered
-        elif (
+        if (
             dependency.field_name is not None
             and dependency.type == OperationDependency.Type.ALTER
         ):
@@ -499,7 +497,7 @@ class MigrationAutodetector:
                 and operation.name_lower == dependency.field_name_lower
             )
         # order_with_respect_to being unset for a field
-        elif (
+        if (
             dependency.field_name is not None
             and dependency.type == OperationDependency.Type.REMOVE_ORDER_WRT
         ):
@@ -510,7 +508,7 @@ class MigrationAutodetector:
                 != dependency.field_name_lower
             )
         # Field is removed and part of an index/unique_together
-        elif (
+        if (
             dependency.field_name is not None
             and dependency.type == OperationDependency.Type.ALTER_FOO_TOGETHER
         ):
@@ -522,7 +520,7 @@ class MigrationAutodetector:
                 and operation.name_lower == dependency.model_name_lower
             )
         # Field is removed and part of an index/constraint.
-        elif (
+        if (
             dependency.field_name is not None
             and dependency.type == OperationDependency.Type.REMOVE_INDEX_OR_CONSTRAINT
         ):
@@ -534,8 +532,7 @@ class MigrationAutodetector:
                 and operation.model_name_lower == dependency.model_name_lower
             )
         # Unknown dependency. Raise an error.
-        else:
-            raise ValueError("Can't handle dependency %r" % (dependency,))
+        raise ValueError("Can't handle dependency %r" % (dependency,))
 
     def add_operation(self, app_label, operation, dependencies=None, beginning=False):
         # Dependencies are

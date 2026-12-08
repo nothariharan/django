@@ -13,8 +13,7 @@ class GeoModelAdminMixin:
         ):
             kwargs["widget"] = self.gis_widget(**self.gis_widget_kwargs)
             return db_field.formfield(**kwargs)
-        else:
-            return super().formfield_for_dbfield(db_field, request, **kwargs)
+        return super().formfield_for_dbfield(db_field, request, **kwargs)
 
 
 class GISModelAdmin(GeoModelAdminMixin, ModelAdmin):

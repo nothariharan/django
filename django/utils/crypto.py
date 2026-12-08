@@ -16,7 +16,6 @@ from django.utils.warnings import django_file_prefixes
 class InvalidAlgorithm(ValueError):
     """Algorithm is not supported by hashlib."""
 
-    pass
 
 
 # RemovedInDjango2028Warning: algorithm="sha256"

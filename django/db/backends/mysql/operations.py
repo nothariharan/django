@@ -45,24 +45,23 @@ class DatabaseOperations(BaseDatabaseOperations):
         if lookup_type == "week_day":
             # DAYOFWEEK() returns an integer, 1-7, Sunday=1.
             return f"DAYOFWEEK({sql})", params
-        elif lookup_type == "iso_week_day":
+        if lookup_type == "iso_week_day":
             # WEEKDAY() returns an integer, 0-6, Monday=0.
             return f"WEEKDAY({sql}) + 1", params
-        elif lookup_type == "week":
+        if lookup_type == "week":
             # Override the value of default_week_format for consistency with
             # other database backends.
             # Mode 3: Monday, 1-53, with 4 or more days this year.
             return f"WEEK({sql}, 3)", params
-        elif lookup_type == "iso_year":
+        if lookup_type == "iso_year":
             # Get the year part from the YEARWEEK function, which returns a
             # number as year * 100 + week.
             return f"TRUNCATE(YEARWEEK({sql}, 3), -2) / 100", params
-        else:
-            # EXTRACT returns 1-53 based on ISO-8601 for the week number.
-            lookup_type = lookup_type.upper()
-            if not self._extract_format_re.fullmatch(lookup_type):
-                raise ValueError(f"Invalid lookup type: {lookup_type!r}")
-            return f"EXTRACT({lookup_type} FROM {sql})", params
+        # EXTRACT returns 1-53 based on ISO-8601 for the week number.
+        lookup_type = lookup_type.upper()
+        if not self._extract_format_re.fullmatch(lookup_type):
+            raise ValueError(f"Invalid lookup type: {lookup_type!r}")
+        return f"EXTRACT({lookup_type} FROM {sql})", params
 
     def date_trunc_sql(self, lookup_type, sql, params, tzname=None):
         sql, params = self._convert_sql_to_tz(sql, params, tzname)
@@ -73,16 +72,15 @@ class DatabaseOperations(BaseDatabaseOperations):
         if lookup_type in fields:
             format_str = fields[lookup_type]
             return f"CAST(DATE_FORMAT({sql}, %s) AS DATE)", (*params, format_str)
-        elif lookup_type == "quarter":
+        if lookup_type == "quarter":
             return (
                 f"MAKEDATE(YEAR({sql}), 1) + "
                 f"INTERVAL QUARTER({sql}) QUARTER - INTERVAL 1 QUARTER",
                 (*params, *params),
             )
-        elif lookup_type == "week":
+        if lookup_type == "week":
             return f"DATE_SUB({sql}, INTERVAL WEEKDAY({sql}) DAY)", (*params, *params)
-        else:
-            return f"DATE({sql})", params
+        return f"DATE({sql})", params
 
     def _prepare_tzname_delta(self, tzname):
         tzname, sign, offset = split_tzname_delta(tzname)
@@ -144,8 +142,7 @@ class DatabaseOperations(BaseDatabaseOperations):
         if lookup_type in fields:
             format_str = fields[lookup_type]
             return f"CAST(DATE_FORMAT({sql}, %s) AS TIME)", (*params, format_str)
-        else:
-            return f"TIME({sql})", params
+        return f"TIME({sql})", params
 
     def format_for_duration_arithmetic(self, sql):
         return "INTERVAL %s MICROSECOND" % sql
@@ -270,10 +267,10 @@ class DatabaseOperations(BaseDatabaseOperations):
             return "POW(%s)" % ",".join(sub_expressions)
         # Convert the result to a signed integer since MySQL's binary operators
         # return an unsigned integer.
-        elif connector in ("&", "|", "<<", "#"):
+        if connector in ("&", "|", "<<", "#"):
             connector = "^" if connector == "#" else connector
             return "CONVERT(%s, SIGNED)" % connector.join(sub_expressions)
-        elif connector == ">>":
+        if connector == ">>":
             lhs, rhs = sub_expressions
             return "FLOOR(%(lhs)s / POW(2, %(rhs)s))" % {"lhs": lhs, "rhs": rhs}
         return super().combine_expression(connector, sub_expressions)
@@ -308,7 +305,7 @@ class DatabaseOperations(BaseDatabaseOperations):
     def binary_placeholder_sql(self, value, compiler):
         if value is None:
             return "%s", (None,)
-        elif hasattr(value, "as_sql"):
+        if hasattr(value, "as_sql"):
             return compiler.compile(value)
         return "_binary %s", (value,)
 

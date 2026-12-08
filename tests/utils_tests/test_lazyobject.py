@@ -395,7 +395,7 @@ class SimpleLazyObjectTestCase(LazyObjectTestCase):
 
         def f():
             i[0] += 1
-            return None
+            return
 
         x = SimpleLazyObject(f)
         self.assertEqual(str(x), "None")
@@ -444,9 +444,7 @@ class BaseBaz:
         if self.__class__ != other.__class__:
             return False
         for attr in ["bar", "baz", "quux"]:
-            if hasattr(self, attr) != hasattr(other, attr):
-                return False
-            elif getattr(self, attr, None) != getattr(other, attr, None):
+            if hasattr(self, attr) != hasattr(other, attr) or getattr(self, attr, None) != getattr(other, attr, None):
                 return False
         return True
 

@@ -231,8 +231,7 @@ class UnescapedTitleFilter(admin.SimpleListFilter):
     def queryset(self, request, queryset):
         if self.value() == "yes":
             return queryset.filter(is_active=True)
-        else:
-            return queryset.filter(is_active=False)
+        return queryset.filter(is_active=False)
 
 
 class CustomUserAdmin(UserAdmin):

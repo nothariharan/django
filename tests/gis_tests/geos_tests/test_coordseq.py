@@ -17,9 +17,8 @@ class GEOSCoordSeqTest(SimpleTestCase):
                 self.assertEqual(coord_seq[i], (i, i))
         for i in (-3, 10):
             msg = f"Invalid GEOS Geometry index: {i}"
-            with self.subTest(i):
-                with self.assertRaisesMessage(IndexError, msg):
-                    coord_seq[i]
+            with self.subTest(i), self.assertRaisesMessage(IndexError, msg):
+                coord_seq[i]
 
     @skipIf(geos_version_tuple() < (3, 14), "GEOS M support requires 3.14+")
     def test_has_m(self):
@@ -144,6 +143,5 @@ class GEOSCoordSeqTest(SimpleTestCase):
         with patch(
             "django.contrib.gis.geos.coordseq.geos_version_tuple",
             return_value=(3, 13, 13),
-        ):
-            with self.assertRaisesMessage(NotImplementedError, msg):
-                coord_seq.hasm
+        ), self.assertRaisesMessage(NotImplementedError, msg):
+            coord_seq.hasm

@@ -1154,7 +1154,7 @@ class DateTimePickerPlaywrightTests(AdminWidgetPlaywrightTestCase):
 
                 # Get the expected caption.
                 may_translation = month_name
-                expected_caption = "{:s} {:d}".format(may_translation, 1984)
+                expected_caption = f"{may_translation:s} {1984:d}"
 
                 # Every locale.
                 with override_settings(LANGUAGE_CODE=language_code):
@@ -1393,7 +1393,7 @@ class HorizontalVerticalFilterPlaywrightTests(AdminWidgetPlaywrightTestCase):
 
         # Choose some options ------------------------------------------------
         from_lisa_option = self.page.locator(
-            '{} > option[value="{}"]'.format(from_box, self.lisa.id)
+            f'{from_box} > option[value="{self.lisa.id}"]'
         )
 
         # Check the title attribute is there for tool tips: ticket #20821
@@ -1446,7 +1446,7 @@ class HorizontalVerticalFilterPlaywrightTests(AdminWidgetPlaywrightTestCase):
 
         # Check the tooltip is still there after moving: ticket #20821
         to_lisa_option = self.page.locator(
-            '{} > option[value="{}"]'.format(to_box, self.lisa.id)
+            f'{to_box} > option[value="{self.lisa.id}"]'
         )
         self.expect(to_lisa_option).to_have_attribute(
             "title", to_lisa_option.inner_text()
