@@ -56,25 +56,24 @@ class BaseManager:
                 None,  # args
                 None,  # kwargs
             )
-        else:
-            module_name = self.__module__
-            name = self.__class__.__name__
-            # Make sure it's actually there and not an inner class
-            module = import_module(module_name)
-            if not hasattr(module, name):
-                raise ValueError(
-                    "Could not find manager %s in %s.\n"
-                    "Please note that you need to inherit from managers you "
-                    "dynamically generated with 'from_queryset()'."
-                    % (name, module_name)
-                )
-            return (
-                False,  # as_manager
-                "%s.%s" % (module_name, name),  # manager_class
-                None,  # qs_class
-                self._constructor_args[0],  # args
-                self._constructor_args[1],  # kwargs
+        module_name = self.__module__
+        name = self.__class__.__name__
+        # Make sure it's actually there and not an inner class
+        module = import_module(module_name)
+        if not hasattr(module, name):
+            raise ValueError(
+                "Could not find manager %s in %s.\n"
+                "Please note that you need to inherit from managers you "
+                "dynamically generated with 'from_queryset()'."
+                % (name, module_name)
             )
+        return (
+            False,  # as_manager
+            "%s.%s" % (module_name, name),  # manager_class
+            None,  # qs_class
+            self._constructor_args[0],  # args
+            self._constructor_args[1],  # kwargs
+        )
 
     def check(self, **kwargs):
         return []

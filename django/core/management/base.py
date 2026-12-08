@@ -43,7 +43,6 @@ class SystemCheckError(CommandError):
     The system check framework detected unrecoverable errors.
     """
 
-    pass
 
 
 class CommandParser(ArgumentParser):
@@ -386,7 +385,6 @@ class BaseCommand:
         """
         Entry point for subclassed commands to add custom arguments.
         """
-        pass
 
     def add_base_argument(self, parser, *args, **kwargs):
         """
@@ -532,7 +530,7 @@ class BaseCommand:
             criticals = [
                 e
                 for e in all_issues
-                if checks.CRITICAL <= e.level and not e.is_silenced()
+                if e.level >= checks.CRITICAL and not e.is_silenced()
             ]
             sorted_issues = [
                 (criticals, "CRITICALS"),
@@ -578,8 +576,7 @@ class BaseCommand:
         if any(e.is_serious(fail_level) and not e.is_silenced() for e in all_issues):
             msg = self.style.ERROR("SystemCheckError: %s" % header) + body + footer
             raise SystemCheckError(msg)
-        else:
-            msg = header + body + footer
+        msg = header + body + footer
 
         if msg:
             if visible_issue_count:

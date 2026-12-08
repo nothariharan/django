@@ -50,8 +50,7 @@ def get_key_func(key_func):
     if key_func is not None:
         if callable(key_func):
             return key_func
-        else:
-            return import_string(key_func)
+        return import_string(key_func)
     return default_key_func
 
 
@@ -412,7 +411,6 @@ class BaseCache:
 
     def close(self, **kwargs):
         """Close the cache connection"""
-        pass
 
     async def aclose(self, **kwargs):
         return await sync_to_async(self.close, thread_sensitive=True)(**kwargs)

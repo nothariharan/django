@@ -158,10 +158,9 @@ class RemoteUserMiddleware:
         if request.user.is_authenticated:
             if request.user.get_username() == self.clean_username(username, request):
                 return
-            else:
-                # An authenticated user is associated with the request, but
-                # it does not match the authorized user in the header.
-                self._remove_invalid_user(request)
+            # An authenticated user is associated with the request, but
+            # it does not match the authorized user in the header.
+            self._remove_invalid_user(request)
 
         # We are seeing this user for the first time in this session, attempt
         # to authenticate the user.
@@ -203,10 +202,9 @@ class RemoteUserMiddleware:
         if user.is_authenticated:
             if user.get_username() == await self.aclean_username(username, request):
                 return
-            else:
-                # An authenticated user is associated with the request, but
-                # it does not match the authorized user in the header.
-                await self._aremove_invalid_user(request)
+            # An authenticated user is associated with the request, but
+            # it does not match the authorized user in the header.
+            await self._aremove_invalid_user(request)
 
         # We are seeing this user for the first time in this session, attempt
         # to authenticate the user.

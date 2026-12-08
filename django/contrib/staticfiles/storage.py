@@ -524,9 +524,8 @@ class HashedFilesMixin:
                 # Store the hashed name if there was a miss.
                 self.hashed_files[hash_key] = cache_name
                 return cache_name
-            else:
-                # Move on to the next intermediate file.
-                intermediate_name = cache_name
+            # Move on to the next intermediate file.
+            intermediate_name = cache_name
         # If the cache name can't be determined after the max number of passes,
         # the intermediate files on disk may be corrupt; avoid an infinite
         # loop.
@@ -617,7 +616,6 @@ class ManifestStaticFilesStorage(ManifestFilesMixin, StaticFilesStorage):
     hashed copies of the files it saves.
     """
 
-    pass
 
 
 class ConfiguredStorage(LazyObject):

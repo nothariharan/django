@@ -64,17 +64,14 @@ if is_psycopg3:
             def get_key(self, obj, format):
                 if obj.is_geometry:
                     return GeographyType if obj.geography else GeometryType
-                else:
-                    return RasterType
+                return RasterType
 
             def upgrade(self, obj, format):
                 if obj.is_geometry:
                     if obj.geography:
                         return self.GeographyDumper(GeographyType)
-                    else:
-                        return self.GeometryDumper(GeometryType)
-                else:
-                    return self.RasterDumper(RasterType)
+                    return self.GeometryDumper(GeometryType)
+                return self.RasterDumper(RasterType)
 
             def dump(self, obj):
                 raise NotImplementedError

@@ -105,8 +105,7 @@ class RedisCacheClient:
             if ret := bool(client.set(key, value, nx=True)):
                 client.delete(key)
             return ret
-        else:
-            return bool(client.set(key, value, ex=timeout, nx=True))
+        return bool(client.set(key, value, ex=timeout, nx=True))
 
     def get(self, key, default):
         client = self.get_client(key)
@@ -125,8 +124,7 @@ class RedisCacheClient:
         client = self.get_client(key, write=True)
         if timeout is None:
             return bool(client.persist(key))
-        else:
-            return bool(client.expire(key, timeout))
+        return bool(client.expire(key, timeout))
 
     def delete(self, key):
         client = self.get_client(key, write=True)

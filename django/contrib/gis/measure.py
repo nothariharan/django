@@ -74,8 +74,7 @@ class MeasureBase:
     def __getattr__(self, name):
         if name in self.UNITS:
             return self.standard / self.UNITS[name]
-        else:
-            raise AttributeError("Unknown unit type: %s" % name)
+        raise AttributeError("Unknown unit type: %s" % name)
 
     def __repr__(self):
         return "%s(%s=%s)" % (
@@ -92,8 +91,7 @@ class MeasureBase:
     def __eq__(self, other):
         if isinstance(other, self.__class__):
             return self.standard == other.standard
-        else:
-            return NotImplemented
+        return NotImplemented
 
     def __hash__(self):
         return hash(self.standard)
@@ -101,8 +99,7 @@ class MeasureBase:
     def __lt__(self, other):
         if isinstance(other, self.__class__):
             return self.standard < other.standard
-        else:
-            return NotImplemented
+        return NotImplemented
 
     # **** Operators methods ****
 
@@ -112,19 +109,17 @@ class MeasureBase:
                 default_unit=self._default_unit,
                 **{self.STANDARD_UNIT: (self.standard + other.standard)},
             )
-        else:
-            raise TypeError(
-                "%(class)s must be added with %(class)s" % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be added with %(class)s" % {"class": pretty_name(self)}
+        )
 
     def __iadd__(self, other):
         if isinstance(other, self.__class__):
             self.standard += other.standard
             return self
-        else:
-            raise TypeError(
-                "%(class)s must be added with %(class)s" % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be added with %(class)s" % {"class": pretty_name(self)}
+        )
 
     def __sub__(self, other):
         if isinstance(other, self.__class__):
@@ -132,21 +127,19 @@ class MeasureBase:
                 default_unit=self._default_unit,
                 **{self.STANDARD_UNIT: (self.standard - other.standard)},
             )
-        else:
-            raise TypeError(
-                "%(class)s must be subtracted from %(class)s"
-                % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be subtracted from %(class)s"
+            % {"class": pretty_name(self)}
+        )
 
     def __isub__(self, other):
         if isinstance(other, self.__class__):
             self.standard -= other.standard
             return self
-        else:
-            raise TypeError(
-                "%(class)s must be subtracted from %(class)s"
-                % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be subtracted from %(class)s"
+            % {"class": pretty_name(self)}
+        )
 
     def __mul__(self, other):
         if isinstance(other, NUMERIC_TYPES):
@@ -154,21 +147,19 @@ class MeasureBase:
                 default_unit=self._default_unit,
                 **{self.STANDARD_UNIT: (self.standard * other)},
             )
-        else:
-            raise TypeError(
-                "%(class)s must be multiplied with number"
-                % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be multiplied with number"
+            % {"class": pretty_name(self)}
+        )
 
     def __imul__(self, other):
         if isinstance(other, NUMERIC_TYPES):
             self.standard *= float(other)
             return self
-        else:
-            raise TypeError(
-                "%(class)s must be multiplied with number"
-                % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be multiplied with number"
+            % {"class": pretty_name(self)}
+        )
 
     def __rmul__(self, other):
         return self * other
@@ -181,20 +172,18 @@ class MeasureBase:
                 default_unit=self._default_unit,
                 **{self.STANDARD_UNIT: (self.standard / other)},
             )
-        else:
-            raise TypeError(
-                "%(class)s must be divided with number or %(class)s"
-                % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be divided with number or %(class)s"
+            % {"class": pretty_name(self)}
+        )
 
     def __itruediv__(self, other):
         if isinstance(other, NUMERIC_TYPES):
             self.standard /= float(other)
             return self
-        else:
-            raise TypeError(
-                "%(class)s must be divided with number" % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be divided with number" % {"class": pretty_name(self)}
+        )
 
     def __bool__(self):
         return bool(self.standard)
@@ -239,12 +228,11 @@ class MeasureBase:
         lower = unit_str.lower()
         if unit_str in cls.UNITS:
             return unit_str
-        elif lower in cls.UNITS:
+        if lower in cls.UNITS:
             return lower
-        elif lower in cls.LALIAS:
+        if lower in cls.LALIAS:
             return cls.LALIAS[lower]
-        else:
-            raise AttributeError(f"Unknown unit type: {unit_str}")
+        raise AttributeError(f"Unknown unit type: {unit_str}")
 
 
 class Distance(MeasureBase):
@@ -332,18 +320,17 @@ class Distance(MeasureBase):
                 default_unit=AREA_PREFIX + self._default_unit,
                 **{AREA_PREFIX + self.STANDARD_UNIT: (self.standard * other.standard)},
             )
-        elif isinstance(other, NUMERIC_TYPES):
+        if isinstance(other, NUMERIC_TYPES):
             return self.__class__(
                 default_unit=self._default_unit,
                 **{self.STANDARD_UNIT: (self.standard * other)},
             )
-        else:
-            raise TypeError(
-                "%(distance)s must be multiplied with number or %(distance)s"
-                % {
-                    "distance": pretty_name(self.__class__),
-                }
-            )
+        raise TypeError(
+            "%(distance)s must be multiplied with number or %(distance)s"
+            % {
+                "distance": pretty_name(self.__class__),
+            }
+        )
 
 
 class Area(MeasureBase):
@@ -364,10 +351,9 @@ class Area(MeasureBase):
                 default_unit=self._default_unit,
                 **{self.STANDARD_UNIT: (self.standard / other)},
             )
-        else:
-            raise TypeError(
-                "%(class)s must be divided by a number" % {"class": pretty_name(self)}
-            )
+        raise TypeError(
+            "%(class)s must be divided by a number" % {"class": pretty_name(self)}
+        )
 
 
 # Shortcuts

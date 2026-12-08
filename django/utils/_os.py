@@ -86,8 +86,8 @@ def safe_join(base, *paths):
         and dirname(normcase(base_path)) != normcase(base_path)
     ):
         raise SuspiciousFileOperation(
-            "The joined path ({}) is located outside of the base path "
-            "component ({})".format(final_path, base_path)
+            f"The joined path ({final_path}) is located outside of the base path "
+            f"component ({base_path})"
         )
     return final_path
 
@@ -114,6 +114,6 @@ def to_path(value):
     """Convert value to a pathlib.Path instance, if not already a Path."""
     if isinstance(value, Path):
         return value
-    elif not isinstance(value, str):
+    if not isinstance(value, str):
         raise TypeError("Invalid path type: %s" % type(value).__name__)
     return Path(value)

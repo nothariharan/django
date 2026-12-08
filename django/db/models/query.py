@@ -818,7 +818,7 @@ class QuerySet(AltersData):
                     "This database backend does not support ignoring conflicts."
                 )
             return OnConflict.IGNORE
-        elif update_conflicts:
+        if update_conflicts:
             if not db_features.supports_update_conflicts:
                 raise NotSupportedError(
                     "This database backend does not support updating conflicts."
@@ -1360,7 +1360,7 @@ class QuerySet(AltersData):
             )
 
         if id_list is not None:
-            filter_key = "{}__in".format(field_name)
+            filter_key = f"{field_name}__in"
             id_list = tuple(id_list)
             batch_size = connections[self.db].ops.bulk_batch_size([opts.pk], id_list)
             # If the database has a limit on the number of query parameters
@@ -1599,7 +1599,7 @@ class QuerySet(AltersData):
                     "'flat' is not valid when values_list is called with more than one "
                     "field."
                 )
-            elif not fields:
+            if not fields:
                 # RemovedInDjango2028Warning: When the deprecation ends,
                 # replace with:
                 # raise TypeError(
@@ -1770,8 +1770,7 @@ class QuerySet(AltersData):
             clone = self._chain()
             clone.query.add_q(filter_obj)
             return clone
-        else:
-            return self._filter_or_exclude(False, args=(), kwargs=filter_obj)
+        return self._filter_or_exclude(False, args=(), kwargs=filter_obj)
 
     def _combinator_query(self, combinator, *other_qs, all=False):
         # Clone the query to inherit the select list and everything
@@ -1794,7 +1793,7 @@ class QuerySet(AltersData):
             if len(qs) == 1:
                 return qs[0]
             return qs[0]._combinator_query("union", *qs[1:], all=all)
-        elif not other_qs:
+        if not other_qs:
             return self
         return self._combinator_query("union", *other_qs, all=all)
 
@@ -2069,9 +2068,7 @@ class QuerySet(AltersData):
         """
         if isinstance(self, EmptyQuerySet):
             return True
-        if self.query.extra_order_by or self.query.order_by:
-            return True
-        elif (
+        if self.query.extra_order_by or self.query.order_by or (
             self.query.default_ordering
             and self.query.get_meta().ordering
             and
@@ -2079,8 +2076,7 @@ class QuerySet(AltersData):
             not self.query.group_by
         ):
             return True
-        else:
-            return False
+        return False
 
     @property
     def totally_ordered(self):

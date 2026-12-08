@@ -35,7 +35,6 @@ class InputStreamExhausted(Exception):
     No more reads are allowed from this device.
     """
 
-    pass
 
 
 RAW = "raw"
@@ -202,7 +201,7 @@ class MultiPartParser:
                     num_post_keys += 1
                     # 2 accounts for empty raw fields before and after the
                     # last boundary.
-                    if settings.DATA_UPLOAD_MAX_NUMBER_FIELDS + 2 < num_post_keys:
+                    if num_post_keys > settings.DATA_UPLOAD_MAX_NUMBER_FIELDS + 2:
                         raise TooManyFieldsSent(
                             "The number of GET/POST parameters exceeded "
                             "settings.DATA_UPLOAD_MAX_NUMBER_FIELDS."
@@ -555,8 +554,7 @@ class ChunkIter:
             raise StopIteration()
         if data:
             return data
-        else:
-            raise StopIteration()
+        raise StopIteration()
 
     def __iter__(self):
         return self
@@ -641,16 +639,14 @@ class BoundaryIter:
             stream.unget(chunk[next:])
             self._done = True
             return chunk[:end]
-        else:
-            # make sure we don't treat a partial boundary (and
-            # its separators) as data
-            if not chunk[:-rollback]:  # and len(chunk) >= (len(self._boundary) + 6):
-                # There's nothing left, we should just return and mark as done.
-                self._done = True
-                return chunk
-            else:
-                stream.unget(chunk[-rollback:])
-                return chunk[:-rollback]
+        # make sure we don't treat a partial boundary (and
+        # its separators) as data
+        if not chunk[:-rollback]:  # and len(chunk) >= (len(self._boundary) + 6):
+            # There's nothing left, we should just return and mark as done.
+            self._done = True
+            return chunk
+        stream.unget(chunk[-rollback:])
+        return chunk[:-rollback]
 
     def _find_boundary(self, data):
         """
@@ -664,17 +660,16 @@ class BoundaryIter:
         index = data.find(self._boundary)
         if index < 0:
             return None
-        else:
-            end = index
-            next = index + len(self._boundary)
-            # backup over CRLF
-            last = max(0, end - 1)
-            if data[last : last + 1] == b"\n":
-                end -= 1
-            last = max(0, end - 1)
-            if data[last : last + 1] == b"\r":
-                end -= 1
-            return end, next
+        end = index
+        next = index + len(self._boundary)
+        # backup over CRLF
+        last = max(0, end - 1)
+        if data[last : last + 1] == b"\n":
+            end -= 1
+        last = max(0, end - 1)
+        if data[last : last + 1] == b"\r":
+            end -= 1
+        return end, next
 
 
 def exhaust(stream_or_iterable):

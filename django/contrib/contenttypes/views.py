@@ -84,5 +84,4 @@ def shortcut(request, content_type_id, object_id):
     if object_domain is not None:
         protocol = request.scheme
         return HttpResponseRedirect("%s://%s%s" % (protocol, object_domain, absurl))
-    else:
-        return HttpResponseRedirect(absurl)
+    return HttpResponseRedirect(absurl)

@@ -129,8 +129,7 @@ def conditional_escape(text):
         text = str(text)
     if hasattr(text, "__html__"):
         return text.__html__()
-    else:
-        return escape(text)
+    return escape(text)
 
 
 def format_html(format_string, *args, **kwargs):
@@ -399,11 +398,10 @@ class Urlizer:
                     url=trimmed,
                 )
                 return SafeString(f"{lead}{middle}{trail}")
-            else:
-                if safe_input:
-                    return mark_safe(word)
-                elif autoescape:
-                    return escape(word)
+            if safe_input:
+                return mark_safe(word)
+            if autoescape:
+                return escape(word)
         elif safe_input:
             return mark_safe(word)
         elif autoescape:

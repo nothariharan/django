@@ -75,7 +75,7 @@ class BaseDatabaseOperations:
 
         This SQL is executed when a table is created.
         """
-        return None
+        return
 
     def bulk_batch_size(self, fields, objs):
         """
@@ -221,8 +221,7 @@ class BaseDatabaseOperations:
             raise NotSupportedError(
                 "DISTINCT ON fields is not supported by this database backend"
             )
-        else:
-            return ["DISTINCT"], []
+        return ["DISTINCT"], []
 
     def force_group_by(self):
         """
@@ -253,7 +252,7 @@ class BaseDatabaseOperations:
         offset = low_mark or 0
         if high_mark is not None:
             return (high_mark - offset), offset
-        elif offset:
+        if offset:
             return self.connection.ops.no_limit_value(), offset
         return None, offset
 
@@ -330,14 +329,14 @@ class BaseDatabaseOperations:
         Return the maximum number of items that can be passed in a single 'IN'
         list condition, or None if the backend does not impose a limit.
         """
-        return None
+        return
 
     def max_name_length(self):
         """
         Return the maximum length of table and column names, or None if there
         is no limit.
         """
-        return None
+        return
 
     def no_limit_value(self):
         """
@@ -488,10 +487,9 @@ class BaseDatabaseOperations:
         with transaction.atomic(
             using=self.connection.alias,
             savepoint=self.connection.features.can_rollback_ddl,
-        ):
-            with self.connection.cursor() as cursor:
-                for sql in sql_list:
-                    cursor.execute(sql)
+        ), self.connection.cursor() as cursor:
+            for sql in sql_list:
+                cursor.execute(sql)
 
     def sequence_reset_by_name_sql(self, style, sequences):
         """
@@ -560,14 +558,13 @@ class BaseDatabaseOperations:
         """
         if isinstance(value, datetime.datetime):  # must be before date
             return self.adapt_datetimefield_value(value)
-        elif isinstance(value, datetime.date):
+        if isinstance(value, datetime.date):
             return self.adapt_datefield_value(value)
-        elif isinstance(value, datetime.time):
+        if isinstance(value, datetime.time):
             return self.adapt_timefield_value(value)
-        elif isinstance(value, decimal.Decimal):
+        if isinstance(value, decimal.Decimal):
             return self.adapt_decimalfield_value(value)
-        else:
-            return value
+        return value
 
     def adapt_integerfield_value(self, value, internal_type):
         return value
@@ -715,7 +712,6 @@ class BaseDatabaseOperations:
         expression has a known problem, the backend should raise
         NotSupportedError.
         """
-        pass
 
     def conditional_expression_supported_in_where_clause(self, expression):
         """
@@ -789,10 +785,9 @@ class BaseDatabaseOperations:
         if isinstance(value, int):
             if value == 0:
                 return self.CURRENT_ROW
-            elif value < 0:
+            if value < 0:
                 return "%d %s" % (abs(value), self.PRECEDING)
-            else:
-                return "%d %s" % (value, self.FOLLOWING)
+            return "%d %s" % (value, self.FOLLOWING)
 
     def window_frame_rows_start_end(self, start=None, end=None):
         """

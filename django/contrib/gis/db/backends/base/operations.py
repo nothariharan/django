@@ -140,16 +140,15 @@ class BaseSpatialOperations:
                 sql = f"{transform_func}({sql}, %s)"
                 params = (*params, f.srid)
             return sql, params
-        elif self._must_transform_value(value, f):
+        if self._must_transform_value(value, f):
             transform_func = self.spatial_function_name("Transform")
             sql = f"{transform_func}({self.from_text}(%s, %s), %s)"
             params = (value, value.srid, f.srid)
             return sql, params
-        elif self.connection.features.has_spatialrefsys_table:
+        if self.connection.features.has_spatialrefsys_table:
             return f"{self.from_text}(%s, %s)", (value, f.srid)
-        else:
-            # For backwards compatibility on MySQL (#27464).
-            return f"{self.from_text}(%s)", (value,)
+        # For backwards compatibility on MySQL (#27464).
+        return f"{self.from_text}(%s)", (value,)
 
     def check_expression_support(self, expression):
         if isinstance(expression, self.disallowed_aggregates):
@@ -205,10 +204,9 @@ class BaseSpatialOperations:
             raise NotImplementedError(
                 "Area on geodetic coordinate systems not supported."
             )
-        else:
-            units_name = field.units_name(self.connection)
-            if units_name:
-                return AreaMeasure.unit_attname(units_name)
+        units_name = field.units_name(self.connection)
+        if units_name:
+            return AreaMeasure.unit_attname(units_name)
 
     def get_distance_att_for_field(self, field):
         dist_att = None

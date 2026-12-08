@@ -126,7 +126,7 @@ class GenericForeignKey(FieldCacheMixin, Field):
                         id="contenttypes.E003",
                     )
                 ]
-            elif field.remote_field.model != ContentType:
+            if field.remote_field.model != ContentType:
                 return [
                     checks.Error(
                         "'%s.%s' is not a ForeignKey to 'contenttypes.ContentType'."
@@ -139,7 +139,7 @@ class GenericForeignKey(FieldCacheMixin, Field):
                         id="contenttypes.E004",
                     )
                 ]
-            elif isinstance(field.remote_field.on_delete, DatabaseOnDelete):
+            if isinstance(field.remote_field.on_delete, DatabaseOnDelete):
                 return [
                     checks.Error(
                         f"'{self.model._meta.object_name}.{self.ct_field}' cannot use "
@@ -149,8 +149,7 @@ class GenericForeignKey(FieldCacheMixin, Field):
                         id="contenttypes.E006",
                     )
                 ]
-            else:
-                return []
+            return []
 
     @functools.cached_property
     def cache_name(self):
@@ -161,15 +160,14 @@ class GenericForeignKey(FieldCacheMixin, Field):
             return ContentType.objects.db_manager(obj._state.db).get_for_model(
                 obj, for_concrete_model=self.for_concrete_model
             )
-        elif id is not None:
+        if id is not None:
             return ContentType.objects.db_manager(using).get_for_id(id)
-        elif model is not None:
+        if model is not None:
             return ContentType.objects.db_manager(using).get_for_model(
                 model, for_concrete_model=self.for_concrete_model
             )
-        else:
-            # This should never happen. I love comments like this, don't you?
-            raise Exception("Impossible arguments to GFK.get_content_type!")
+        # This should never happen. I love comments like this, don't you?
+        raise Exception("Impossible arguments to GFK.get_content_type!")
 
 
 class GenericForeignKeyDescriptor:
@@ -226,11 +224,10 @@ class GenericForeignKeyDescriptor:
             ct_id = getattr(obj, ct_attname)
             if ct_id is None:
                 return None
-            else:
-                model = self.field.get_content_type(
-                    id=ct_id, using=obj._state.db
-                ).model_class()
-                return str(getattr(obj, self.field.fk_field)), model
+            model = self.field.get_content_type(
+                id=ct_id, using=obj._state.db
+            ).model_class()
+            return str(getattr(obj, self.field.fk_field)), model
 
         return (
             ret_val,
@@ -264,8 +261,7 @@ class GenericForeignKeyDescriptor:
             pk_match = ct_match and rel_obj._meta.pk.to_python(pk_val) == rel_obj.pk
             if pk_match:
                 return rel_obj
-            else:
-                rel_obj = None
+            rel_obj = None
 
         instance._state.fetch_mode.fetch(self, instance)
         return self.field.get_cached_value(instance)
@@ -405,18 +401,16 @@ class GenericRelation(ForeignObject):
             fields = target._meta.private_fields
             if any(self._is_matching_generic_foreign_key(field) for field in fields):
                 return []
-            else:
-                return [
-                    checks.Error(
-                        "The GenericRelation defines a relation with the model "
-                        "'%s', but that model does not have a GenericForeignKey."
-                        % target._meta.label,
-                        obj=self,
-                        id="contenttypes.E004",
-                    )
-                ]
-        else:
-            return []
+            return [
+                checks.Error(
+                    "The GenericRelation defines a relation with the model "
+                    "'%s', but that model does not have a GenericForeignKey."
+                    % target._meta.label,
+                    obj=self,
+                    id="contenttypes.E004",
+                )
+            ]
+        return []
 
     def resolve_related_fields(self):
         self.to_fields = [self.model._meta.pk.name]
@@ -488,19 +482,18 @@ class GenericRelation(ForeignObject):
         object_id_field = opts.get_field(self.object_id_field_name)
         if object_id_field.model != opts.model:
             return self._get_path_info_with_parent(filtered_relation)
-        else:
-            target = opts.pk
-            return [
-                PathInfo(
-                    from_opts=self.model._meta,
-                    to_opts=opts,
-                    target_fields=(target,),
-                    join_field=self.remote_field,
-                    m2m=True,
-                    direct=False,
-                    filtered_relation=filtered_relation,
-                )
-            ]
+        target = opts.pk
+        return [
+            PathInfo(
+                from_opts=self.model._meta,
+                to_opts=opts,
+                target_fields=(target,),
+                join_field=self.remote_field,
+                m2m=True,
+                direct=False,
+                filtered_relation=filtered_relation,
+            )
+        ]
 
     def get_reverse_path_info(self, filtered_relation=None):
         opts = self.model._meta

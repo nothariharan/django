@@ -135,7 +135,7 @@ class BaseStorage:
         self._prepare_messages(self._queued_messages)
         if self.used:
             return self._store(self._queued_messages, response)
-        elif self.added_new:
+        if self.added_new:
             messages = self._loaded_messages + self._queued_messages
             return self._store(messages, response)
 

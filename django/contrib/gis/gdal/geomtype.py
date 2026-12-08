@@ -113,12 +113,11 @@ class OGRGeomType:
         """
         if isinstance(other, OGRGeomType):
             return self.num == other.num
-        elif isinstance(other, str):
+        if isinstance(other, str):
             return self.name.lower() == other.lower()
-        elif isinstance(other, int):
+        if isinstance(other, int):
             return self.num == other
-        else:
-            return False
+        return False
 
     @property
     def name(self):
@@ -131,7 +130,7 @@ class OGRGeomType:
         s = self.name.replace("25D", "")
         if s in ("LinearRing", "None"):
             return None
-        elif s == "Unknown":
+        if s == "Unknown":
             s = "Geometry"
         elif s == "PointZ":
             s = "Point"

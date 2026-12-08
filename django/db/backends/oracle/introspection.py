@@ -42,15 +42,14 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
                         if description.is_autofield
                         else "BigIntegerField"
                     )
-                elif 1 < precision < 6 and description.is_autofield:
+                if 1 < precision < 6 and description.is_autofield:
                     return "SmallAutoField"
-                elif precision == 1:
+                if precision == 1:
                     return "BooleanField"
-                elif description.is_autofield:
+                if description.is_autofield:
                     return "AutoField"
-                else:
-                    return "IntegerField"
-            elif scale == -127:
+                return "IntegerField"
+            if scale == -127:
                 return "FloatField"
         elif data_type == oracledb.NCLOB and description.is_json:
             return "JSONField"
@@ -176,9 +175,7 @@ class DatabaseIntrospection(BaseDatabaseIntrospection):
         }
         self.cache_bust_counter += 1
         cursor.execute(
-            "SELECT * FROM {} WHERE ROWNUM < 2 AND {} > 0".format(
-                self.connection.ops.quote_name(table_name), self.cache_bust_counter
-            )
+            f"SELECT * FROM {self.connection.ops.quote_name(table_name)} WHERE ROWNUM < 2 AND {self.cache_bust_counter} > 0"
         )
         description = []
         for desc in cursor.description:

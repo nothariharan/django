@@ -31,7 +31,6 @@ UNQUOTE_RE = _lazy_re_compile("_(?:%s)" % "|".join([x[1:] for x in UNQUOTE_MAP])
 class FieldIsAForeignKeyColumnName(Exception):
     """A field is a foreign key attname, i.e. <FK>_id."""
 
-    pass
 
 
 def lookup_spawns_duplicates(opts, lookup_path):
@@ -175,10 +174,9 @@ def get_deleted_objects(objs, request, admin_site):
                 admin_url,
                 obj_display,
             )
-        else:
-            # Don't display link to edit, because it either has no
-            # admin or is edited inline.
-            return no_edit_link
+        # Don't display link to edit, because it either has no
+        # admin or is edited inline.
+        return no_edit_link
 
     to_delete = collector.nested(format_callback)
 
@@ -414,8 +412,7 @@ def label_for_field(name, model, model_admin=None, return_attr=False, form=None)
 
     if return_attr:
         return (label, attr)
-    else:
-        return label
+    return label
 
 
 def help_text_for_field(name, model):
@@ -436,7 +433,7 @@ def display_for_field(value, field, empty_value_display, avoid_link=False):
 
     if field.name == "password" and field.model == get_user_model():
         return render_password_as_hash(value)
-    elif getattr(field, "flatchoices", None):
+    if getattr(field, "flatchoices", None):
         try:
             return dict(field.flatchoices).get(value, empty_value_display)
         except TypeError:
@@ -494,18 +491,17 @@ def display_for_value(value, empty_value_display, boolean=False):
         value = value.strip()
     if value in EMPTY_VALUES or isinstance(value, DatabaseDefault):
         return empty_value_display
-    elif isinstance(value, bool):
+    if isinstance(value, bool):
         return str(value)
-    elif isinstance(value, datetime.datetime):
+    if isinstance(value, datetime.datetime):
         return formats.localize(timezone.template_localtime(value))
-    elif isinstance(value, (datetime.date, datetime.time)):
+    if isinstance(value, (datetime.date, datetime.time)):
         return formats.localize(value)
-    elif isinstance(value, (int, decimal.Decimal, float)):
+    if isinstance(value, (int, decimal.Decimal, float)):
         return formats.number_format(value)
-    elif isinstance(value, (list, tuple)):
+    if isinstance(value, (list, tuple)):
         return ", ".join(str(v) for v in value)
-    else:
-        return str(value)
+    return str(value)
 
 
 class NotRelationField(Exception):
@@ -515,8 +511,7 @@ class NotRelationField(Exception):
 def get_model_from_relation(field):
     if hasattr(field, "path_infos"):
         return field.path_infos[-1].to_opts.model
-    else:
-        raise NotRelationField
+    raise NotRelationField
 
 
 def reverse_field_path(model, path):

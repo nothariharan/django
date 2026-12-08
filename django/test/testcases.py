@@ -389,7 +389,6 @@ class SimpleTestCase(unittest.TestCase):
 
     def _post_teardown(self):
         """Perform post-test things."""
-        pass
 
     def settings(self, **kwargs):
         """
@@ -608,7 +607,7 @@ class SimpleTestCase(unittest.TestCase):
         )
 
         if (count is None and real_count > 0) or (
-            (count is not None and real_count == count)
+            count is not None and real_count == count
         ):
             return
 
@@ -1461,7 +1460,6 @@ class TestCase(TransactionTestCase):
     @classmethod
     def setUpTestData(cls):
         """Load initial data for the TestCase."""
-        pass
 
     def _should_reload_connections(self):
         if self._databases_support_transactions():
@@ -1485,7 +1483,7 @@ class TestCase(TransactionTestCase):
                     call_command(
                         "loaddata",
                         *cls.fixtures,
-                        **{"verbosity": 0, "database": db_name},
+                        verbosity=0, database=db_name,
                     )
             cls.setUpTestData()
 
@@ -1885,8 +1883,8 @@ class SerializeMixin:
         super().__init_subclass__(**kwargs)
         if cls.lockfile is None:
             raise ValueError(
-                "{}.lockfile isn't set. Set it to a unique value "
-                "in the base class.".format(cls.__name__)
+                f"{cls.__name__}.lockfile isn't set. Set it to a unique value "
+                "in the base class."
             )
 
     @classmethod

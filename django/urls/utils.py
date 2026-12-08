@@ -40,8 +40,7 @@ def get_callable(lookup_view):
                 "Could not import '%s'. Parent module %s does not exist."
                 % (lookup_view, mod_name)
             )
-        else:
-            raise
+        raise
     else:
         try:
             view_func = getattr(mod, func_name)

@@ -158,7 +158,7 @@ def check_models_permissions(app_configs, **kwargs):
             )
         # Check builtin permission codename length.
         max_builtin_permission_codename_length = (
-            max(len(codename) for codename in builtin_permissions.keys())
+            max(len(codename) for codename in builtin_permissions)
             if builtin_permissions
             else 0
         )

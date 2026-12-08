@@ -48,7 +48,7 @@ class BaseEmailBackend:
                 kwargs.pop(ignored, None)
 
         if kwargs:
-            kwarg_names = ", ".join(repr(key) for key in kwargs.keys())
+            kwarg_names = ", ".join(repr(key) for key in kwargs)
 
             # RemovedInDjango2028Warning.
             if alias is None:
@@ -100,11 +100,9 @@ class BaseEmailBackend:
 
         The default implementation does nothing.
         """
-        pass
 
     def close(self):
         """Close a network connection."""
-        pass
 
     def __enter__(self):
         try:

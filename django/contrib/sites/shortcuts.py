@@ -14,5 +14,4 @@ def get_current_site(request):
         from .models import Site
 
         return Site.objects.get_current(request)
-    else:
-        return RequestSite(request)
+    return RequestSite(request)

@@ -208,20 +208,20 @@ class RemoteTestResult(unittest.TestResult):
         pickle.loads(pickle.dumps(obj))
 
     def _print_unpicklable_subtest(self, test, subtest, pickle_exc):
-        print("""
+        print(f"""
 Subtest failed:
 
-    test: {}
- subtest: {}
+    test: {test}
+ subtest: {subtest}
 
 Unfortunately, the subtest that failed cannot be pickled, so the parallel
 test runner cannot handle it cleanly. Here is the pickling error:
 
-> {}
+> {pickle_exc}
 
 You should re-run this test with --parallel=1 to reproduce the failure
 with a cleaner failure message.
-""".format(test, subtest, pickle_exc))
+""")
 
     def check_picklable(self, test, err):
         # Ensure that sys.exc_info() tuples are picklable. This displays a
@@ -242,11 +242,11 @@ with a cleaner failure message.
                 pickle_exc_txt, 75, initial_indent="    ", subsequent_indent="    "
             )
             if tblib is None:
-                print("""
+                print(f"""
 
-{} failed:
+{test} failed:
 
-{}
+{original_exc_txt}
 
 Unfortunately, tracebacks cannot be pickled, making it impossible for the
 parallel test runner to handle this exception cleanly.
@@ -254,24 +254,24 @@ parallel test runner to handle this exception cleanly.
 In order to see the traceback, you should install tblib:
 
     python -m pip install tblib
-""".format(test, original_exc_txt))
+""")
             else:
-                print("""
+                print(f"""
 
-{} failed:
+{test} failed:
 
-{}
+{original_exc_txt}
 
 Unfortunately, the exception it raised cannot be pickled, making it impossible
 for the parallel test runner to handle it cleanly.
 
 Here's the error encountered while trying to pickle the exception:
 
-{}
+{pickle_exc_txt}
 
 You should re-run this test with the --parallel=1 option to reproduce the
 failure and get a correct traceback.
-""".format(test, original_exc_txt, pickle_exc_txt))
+""")
             raise
 
     def check_subtest_picklable(self, test, subtest):
@@ -547,7 +547,6 @@ def _run_subsuite(args):
 
 def _process_setup_stub(*args):
     """Stub method to simplify run() implementation."""
-    pass
 
 
 class ParallelTestSuite(unittest.TestSuite):
@@ -725,7 +724,7 @@ class Shuffler:
         return f"{self.seed!r} ({self.seed_source})"
 
     def _hash_item(self, item, key):
-        text = "{}{}".format(self.seed, key(item))
+        text = f"{self.seed}{key(item)}"
         return self._hash_text(text)
 
     def shuffle(self, items, key):
@@ -741,11 +740,7 @@ class Shuffler:
         for item in items:
             hashed = self._hash_item(item, key)
             if hashed in hashes:
-                msg = "item {!r} has same hash {!r} as item {!r}".format(
-                    item,
-                    hashed,
-                    hashes[hashed],
-                )
+                msg = f"item {item!r} has same hash {hashed!r} as item {hashes[hashed]!r}"
                 raise RuntimeError(msg)
             hashes[hashed] = item
         return [hashes[hashed] for hashed in sorted(hashes)]
@@ -1090,7 +1085,7 @@ class DiscoverRunner:
     def get_resultclass(self):
         if self.debug_sql:
             return DebugSQLTextTestResult
-        elif self.pdb:
+        if self.pdb:
             return PDBDebugResult
 
     def get_test_runner_kwargs(self):

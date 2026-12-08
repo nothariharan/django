@@ -96,12 +96,12 @@ class LogEntry(models.Model):
     def __str__(self):
         if self.is_addition():
             return gettext("Added “%(object)s”.") % {"object": self.object_repr}
-        elif self.is_change():
+        if self.is_change():
             return gettext("Changed “%(object)s” — %(changes)s") % {
                 "object": self.object_repr,
                 "changes": self.get_change_message(),
             }
-        elif self.is_deletion():
+        if self.is_deletion():
             return gettext("Deleted “%(object)s.”") % {"object": self.object_repr}
 
         return gettext("LogEntry Object")
@@ -176,8 +176,7 @@ class LogEntry(models.Model):
 
             change_message = " ".join(msg[0].upper() + msg[1:] for msg in messages)
             return change_message or gettext("No fields changed.")
-        else:
-            return self.change_message
+        return self.change_message
 
     def get_edited_object(self):
         """Return the edited object represented by this log entry."""

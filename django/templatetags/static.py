@@ -127,8 +127,7 @@ class StaticNode(template.Node):
             from django.contrib.staticfiles.storage import staticfiles_storage
 
             return staticfiles_storage.url(path)
-        else:
-            return urljoin(PrefixNode.handle_simple("STATIC_URL"), quote(path))
+        return urljoin(PrefixNode.handle_simple("STATIC_URL"), quote(path))
 
     @classmethod
     def handle_token(cls, parser, token):

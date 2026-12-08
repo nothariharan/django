@@ -68,12 +68,11 @@ class SingleObjectMixin(ContextMixin):
         if self.queryset is None:
             if self.model:
                 return self.model._default_manager.all()
-            else:
-                raise ImproperlyConfigured(
-                    "%(cls)s is missing a QuerySet. Define "
-                    "%(cls)s.model, %(cls)s.queryset, or override "
-                    "%(cls)s.get_queryset()." % {"cls": self.__class__.__name__}
-                )
+            raise ImproperlyConfigured(
+                "%(cls)s is missing a QuerySet. Define "
+                "%(cls)s.model, %(cls)s.queryset, or override "
+                "%(cls)s.get_queryset()." % {"cls": self.__class__.__name__}
+            )
         return self.queryset.all()
 
     def get_slug_field(self):
@@ -84,10 +83,9 @@ class SingleObjectMixin(ContextMixin):
         """Get the name to use for the object."""
         if self.context_object_name:
             return self.context_object_name
-        elif isinstance(obj, models.Model):
+        if isinstance(obj, models.Model):
             return obj._meta.model_name
-        else:
-            return None
+        return None
 
     def get_context_data(self, **kwargs):
         """Insert the single object into the context dict."""

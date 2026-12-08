@@ -337,15 +337,7 @@ class ModelDetailView(BaseAdminDocsView):
                 # remove functional.cached_property.
                 if isinstance(
                     func, (cached_property, functional.cached_property, property)
-                ):
-                    fields.append(
-                        {
-                            "name": func_name,
-                            "data_type": get_return_data_type(func_name),
-                            "verbose": verbose or "",
-                        }
-                    )
-                elif (
+                ) or (
                     method_has_no_args(func)
                     and not func_accepts_kwargs(func)
                     and not func_accepts_var_args(func)
@@ -466,7 +458,7 @@ def get_return_data_type(func_name):
     if func_name.startswith("get_"):
         if func_name.endswith("_list"):
             return "List"
-        elif func_name.endswith("_count"):
+        if func_name.endswith("_count"):
             return "Integer"
     return ""
 

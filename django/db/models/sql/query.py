@@ -334,7 +334,7 @@ class Query(BaseExpression):
         if len(self.select) == 1:
             select = self.select[0]
             return getattr(select, "target", None) or select.field
-        elif len(self.annotation_select) == 1:
+        if len(self.annotation_select) == 1:
             return next(iter(self.annotation_select.values())).output_field
 
     @functools.cached_property
@@ -1392,7 +1392,7 @@ class Query(BaseExpression):
                     'Cannot use QuerySet for "%s": Use a QuerySet for "%s".'
                     % (value.model._meta.object_name, opts.object_name)
                 )
-            elif hasattr(value, "_meta"):
+            if hasattr(value, "_meta"):
                 self.check_query_object_type(value, opts, field)
             elif hasattr(value, "__iter__"):
                 for v in value:
@@ -1434,7 +1434,7 @@ class Query(BaseExpression):
             lookup_name = "exact"
             lookup_class = lhs.get_lookup(lookup_name)
             if not lookup_class:
-                return
+                return None
 
         lookup = lookup_class(lhs, rhs)
         # Interpret '__exact=None' as the sql 'is NULL'; otherwise, reject all
@@ -1465,24 +1465,23 @@ class Query(BaseExpression):
         transform_class = lhs.get_transform(name)
         if transform_class:
             return transform_class(lhs)
+        output_field = lhs.output_field.__class__
+        suggested_lookups = difflib.get_close_matches(
+            name, lhs.output_field.get_lookups()
+        )
+        if suggested_lookups:
+            suggestion = ", perhaps you meant %s?" % " or ".join(suggested_lookups)
         else:
-            output_field = lhs.output_field.__class__
-            suggested_lookups = difflib.get_close_matches(
-                name, lhs.output_field.get_lookups()
-            )
-            if suggested_lookups:
-                suggestion = ", perhaps you meant %s?" % " or ".join(suggested_lookups)
-            else:
-                suggestion = "."
-            if lookups is not None:
-                name_index = lookups.index(name)
-                unsupported_lookup = LOOKUP_SEP.join(lookups[name_index:])
-            else:
-                unsupported_lookup = name
-            raise FieldError(
-                "Unsupported lookup '%s' for %s or join on the field not "
-                "permitted%s" % (unsupported_lookup, output_field.__name__, suggestion)
-            )
+            suggestion = "."
+        if lookups is not None:
+            name_index = lookups.index(name)
+            unsupported_lookup = LOOKUP_SEP.join(lookups[name_index:])
+        else:
+            unsupported_lookup = name
+        raise FieldError(
+            "Unsupported lookup '%s' for %s or join on the field not "
+            "permitted%s" % (unsupported_lookup, output_field.__name__, suggestion)
+        )
 
     def get_names_to_join(self, expr):
         """
@@ -1960,8 +1959,7 @@ class Query(BaseExpression):
                     # The first item cannot be a lookup, so it's safe
                     # to raise the field error here.
                     raise
-                else:
-                    last_field_exception = exc
+                last_field_exception = exc
             else:
                 # The transforms are the remaining items that couldn't be
                 # resolved into fields.
@@ -1977,8 +1975,7 @@ class Query(BaseExpression):
                     # FieldError is raised if the transform doesn't exist.
                     if isinstance(final_field, Field) and last_field_exception:
                         raise last_field_exception
-                    else:
-                        raise
+                    raise
 
             final_transformer = functools.partial(
                 transform, name=name, previous=final_transformer
@@ -2090,35 +2087,33 @@ class Query(BaseExpression):
                         "to promote it." % name
                     )
                 return Ref(name, self.annotation_select[name])
-            else:
-                return annotation
-        else:
-            field_list = name.split(LOOKUP_SEP)
-            annotation = self.annotations.get(field_list[0])
-            if annotation is not None:
-                for transform in field_list[1:]:
-                    annotation = self.try_transform(annotation, transform)
-                return annotation
-            join_info = self.setup_joins(
-                field_list, self.get_meta(), self.get_initial_alias(), can_reuse=reuse
+            return annotation
+        field_list = name.split(LOOKUP_SEP)
+        annotation = self.annotations.get(field_list[0])
+        if annotation is not None:
+            for transform in field_list[1:]:
+                annotation = self.try_transform(annotation, transform)
+            return annotation
+        join_info = self.setup_joins(
+            field_list, self.get_meta(), self.get_initial_alias(), can_reuse=reuse
+        )
+        targets, final_alias, join_list = self.trim_joins(
+            join_info.targets, join_info.joins, join_info.path
+        )
+        if not allow_joins and len(join_list) > 1:
+            raise FieldError(
+                "Joined field references are not permitted in this query"
             )
-            targets, final_alias, join_list = self.trim_joins(
-                join_info.targets, join_info.joins, join_info.path
+        if len(targets) > 1:
+            raise FieldError(
+                "Referencing multicolumn fields with F() objects isn't supported"
             )
-            if not allow_joins and len(join_list) > 1:
-                raise FieldError(
-                    "Joined field references are not permitted in this query"
-                )
-            if len(targets) > 1:
-                raise FieldError(
-                    "Referencing multicolumn fields with F() objects isn't supported"
-                )
-            # Verify that the last lookup in name is a field or a transform:
-            # transform_function() raises FieldError if not.
-            transform = join_info.transform_function(targets[0], final_alias)
-            if reuse is not None:
-                reuse.update(join_list)
-            return transform
+        # Verify that the last lookup in name is a field or a transform:
+        # transform_function() raises FieldError if not.
+        transform = join_info.transform_function(targets[0], final_alias)
+        if reuse is not None:
+            reuse.update(join_list)
+        return transform
 
     def split_exclude(self, filter_expr, can_reuse, names_with_path):
         """
@@ -2321,19 +2316,18 @@ class Query(BaseExpression):
                 # For lookups spanning over relationships, show the error
                 # from the model on which the lookup failed.
                 raise
-            else:
-                names = sorted(
-                    [
-                        *get_field_names_from_opts(opts),
-                        *self.extra,
-                        *self.annotation_select,
-                        *self._filtered_relations,
-                    ]
-                )
-                raise FieldError(
-                    "Cannot resolve keyword %r into field. "
-                    "Choices are: %s" % (name, ", ".join(names))
-                )
+            names = sorted(
+                [
+                    *get_field_names_from_opts(opts),
+                    *self.extra,
+                    *self.annotation_select,
+                    *self._filtered_relations,
+                ]
+            )
+            raise FieldError(
+                "Cannot resolve keyword %r into field. "
+                "Choices are: %s" % (name, ", ".join(names))
+            )
 
     def add_ordering(self, *ordering):
         """
@@ -2630,11 +2624,10 @@ class Query(BaseExpression):
                                 f"by a previous values() or values_list() call. "
                                 f"Include '{f}' in that call to select it."
                             )
-                        else:
-                            raise FieldError(
-                                f"Cannot select the '{f}' alias. Use annotate() "
-                                f"to promote it."
-                            )
+                        raise FieldError(
+                            f"Cannot select the '{f}' alias. Use annotate() "
+                            f"to promote it."
+                        )
                     else:
                         # Call `names_to_path` to ensure a FieldError including
                         # annotations about to be masked as valid choices if
@@ -2680,17 +2673,16 @@ class Query(BaseExpression):
         """
         if self._annotation_select_cache is not None:
             return self._annotation_select_cache
-        elif not self.annotations:
+        if not self.annotations:
             return {}
-        elif self.annotation_select_mask is not None:
+        if self.annotation_select_mask is not None:
             self._annotation_select_cache = {
                 k: v
                 for k, v in self.annotations.items()
                 if k in self.annotation_select_mask
             }
             return self._annotation_select_cache
-        else:
-            return self.annotations
+        return self.annotations
 
     @property
     def extra_select(self):
@@ -2698,13 +2690,12 @@ class Query(BaseExpression):
             return self._extra_select_cache
         if not self.extra:
             return {}
-        elif self.extra_select_mask is not None:
+        if self.extra_select_mask is not None:
             self._extra_select_cache = {
                 k: v for k, v in self.extra.items() if k in self.extra_select_mask
             }
             return self._extra_select_cache
-        else:
-            return self.extra
+        return self.extra
 
     def trim_start(self, names_with_path):
         """

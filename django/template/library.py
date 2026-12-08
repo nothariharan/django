@@ -30,25 +30,23 @@ class Library:
         if name is None and compile_function is None:
             # @register.tag()
             return self.tag_function
-        elif name is not None and compile_function is None:
+        if name is not None and compile_function is None:
             if callable(name):
                 # @register.tag
                 return self.tag_function(name)
-            else:
-                # @register.tag('somename') or @register.tag(name='somename')
-                def dec(func):
-                    return self.tag(name, func)
+            # @register.tag('somename') or @register.tag(name='somename')
+            def dec(func):
+                return self.tag(name, func)
 
-                return dec
-        elif name is not None and compile_function is not None:
+            return dec
+        if name is not None and compile_function is not None:
             # register.tag('somename', somefunc)
             self.tags[name] = compile_function
             return compile_function
-        else:
-            raise ValueError(
-                "Unsupported arguments to Library.tag: (%r, %r)"
-                % (name, compile_function),
-            )
+        raise ValueError(
+            "Unsupported arguments to Library.tag: (%r, %r)"
+            % (name, compile_function),
+        )
 
     def tag_function(self, func):
         self.tags[func.__name__] = func
@@ -68,18 +66,17 @@ class Library:
                 return self.filter_function(func, **flags)
 
             return dec
-        elif name is not None and filter_func is None:
+        if name is not None and filter_func is None:
             if callable(name):
                 # @register.filter
                 return self.filter_function(name, **flags)
-            else:
-                # @register.filter('somename') or
-                # @register.filter(name='somename')
-                def dec(func):
-                    return self.filter(name, func, **flags)
+            # @register.filter('somename') or
+            # @register.filter(name='somename')
+            def dec(func):
+                return self.filter(name, func, **flags)
 
-                return dec
-        elif name is not None and filter_func is not None:
+            return dec
+        if name is not None and filter_func is not None:
             # register.filter('somename', somefunc)
             self.filters[name] = filter_func
             for attr in ("expects_localtime", "is_safe", "needs_autoescape"):
@@ -92,11 +89,10 @@ class Library:
                     setattr(unwrap(filter_func), attr, value)
             filter_func._filter_name = name
             return filter_func
-        else:
-            raise ValueError(
-                "Unsupported arguments to Library.filter: (%r, %r)"
-                % (name, filter_func),
-            )
+        raise ValueError(
+            "Unsupported arguments to Library.filter: (%r, %r)"
+            % (name, filter_func),
+        )
 
     def filter_function(self, func, **flags):
         return self.filter(func.__name__, func, **flags)
@@ -157,11 +153,10 @@ class Library:
         if func is None:
             # @register.simple_tag(...)
             return dec
-        elif callable(func):
+        if callable(func):
             # @register.simple_tag
             return dec(func)
-        else:
-            raise ValueError("Invalid arguments provided to simple_tag")
+        raise ValueError("Invalid arguments provided to simple_tag")
 
     def simple_block_tag(self, func=None, takes_context=None, name=None, end_name=None):
         """
@@ -245,11 +240,10 @@ class Library:
         if func is None:
             # @register.simple_block_tag(...)
             return dec
-        elif callable(func):
+        if callable(func):
             # @register.simple_block_tag
             return dec(func)
-        else:
-            raise ValueError("Invalid arguments provided to simple_block_tag")
+        raise ValueError("Invalid arguments provided to simple_block_tag")
 
     def inclusion_tag(self, filename, func=None, takes_context=None, name=None):
         """
@@ -436,39 +430,37 @@ def parse_bits(
                 raise TemplateSyntaxError(
                     "'%s' received unexpected keyword argument '%s'" % (name, param)
                 )
-            elif param in kwargs:
+            if param in kwargs:
                 # The keyword argument has already been supplied once
                 raise TemplateSyntaxError(
                     "'%s' received multiple values for keyword argument '%s'"
                     % (name, param)
                 )
-            else:
-                # All good, record the keyword argument
-                kwargs[str(param)] = value
-                if param in unhandled_params:
-                    # If using the keyword syntax for a positional arg, then
-                    # consume it.
-                    unhandled_params.remove(param)
-                elif param in unhandled_kwargs:
-                    # Same for keyword-only arguments
-                    unhandled_kwargs.remove(param)
+            # All good, record the keyword argument
+            kwargs[str(param)] = value
+            if param in unhandled_params:
+                # If using the keyword syntax for a positional arg, then
+                # consume it.
+                unhandled_params.remove(param)
+            elif param in unhandled_kwargs:
+                # Same for keyword-only arguments
+                unhandled_kwargs.remove(param)
         else:
             if kwargs:
                 raise TemplateSyntaxError(
                     "'%s' received some positional argument(s) after some "
                     "keyword argument(s)" % name
                 )
-            else:
-                # Record the positional argument
-                args.append(parser.compile_filter(bit))
-                try:
-                    # Consume from the list of expected positional arguments
-                    unhandled_params.pop(0)
-                except IndexError:
-                    if varargs is None:
-                        raise TemplateSyntaxError(
-                            "'%s' received too many positional arguments" % name
-                        )
+            # Record the positional argument
+            args.append(parser.compile_filter(bit))
+            try:
+                # Consume from the list of expected positional arguments
+                unhandled_params.pop(0)
+            except IndexError:
+                if varargs is None:
+                    raise TemplateSyntaxError(
+                        "'%s' received too many positional arguments" % name
+                    )
     if defaults is not None:
         # Consider the last n params handled, where n is the
         # number of defaults.

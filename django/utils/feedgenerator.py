@@ -227,13 +227,11 @@ class SyndicationFeed:
         Add elements in the root (i.e. feed/channel) element. Called
         from write().
         """
-        pass
 
     def add_stylesheets(self, handler):
         """
         Add stylesheet(s) to the feed. Called from write().
         """
-        pass
 
     def item_attributes(self, item):
         """
@@ -246,7 +244,6 @@ class SyndicationFeed:
         """
         Add elements on each item (i.e. item/entry) element.
         """
-        pass
 
     def write(self, outfile, encoding):
         """
@@ -432,8 +429,7 @@ class Atom1Feed(SyndicationFeed):
     def root_attributes(self):
         if self.feed["language"] is not None:
             return {"xmlns": self.ns, "xml:lang": self.feed["language"]}
-        else:
-            return {"xmlns": self.ns}
+        return {"xmlns": self.ns}
 
     def add_root_elements(self, handler):
         handler.addQuickElement("title", self.feed["title"])

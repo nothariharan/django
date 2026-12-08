@@ -224,8 +224,7 @@ class Parser(HTMLParser):
     def current(self):
         if self.open_tags:
             return self.open_tags[-1]
-        else:
-            return self.root
+        return self.root
 
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)

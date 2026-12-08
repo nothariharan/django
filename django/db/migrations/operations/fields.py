@@ -54,9 +54,7 @@ class FieldOperation(Operation):
                 if (
                     hasattr(self.field, "from_fields")
                     and name in self.field.from_fields
-                ):
-                    return True
-                elif self.field.generated and any(
+                ) or self.field.generated and any(
                     field_name == name
                     for field_name, *_ in Model._get_expr_references(
                         self.field.expression
@@ -149,9 +147,9 @@ class AddField(FieldOperation):
                         field=operation.field,
                     ),
                 ]
-            elif isinstance(operation, RemoveField):
+            if isinstance(operation, RemoveField):
                 return []
-            elif isinstance(operation, RenameField):
+            if isinstance(operation, RenameField):
                 return [replace(self, name=operation.new_name)]
         return super().reduce(operation, app_label)
 
@@ -260,7 +258,7 @@ class AlterField(FieldOperation):
             operation, (AlterField, RemoveField)
         ) and self.is_same_field_operation(operation):
             return [operation]
-        elif (
+        if (
             isinstance(operation, RenameField)
             and self.is_same_field_operation(operation)
             and self.field.db_column is None

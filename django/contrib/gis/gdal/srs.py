@@ -69,7 +69,7 @@ class SpatialReference(GDALBase):
             if self.axis_order == AxisOrder.TRADITIONAL:
                 capi.set_axis_strategy(self.ptr, self.axis_order)
             return
-        elif isinstance(srs_input, str):
+        if isinstance(srs_input, str):
             try:
                 # If SRID is a string, e.g., '4326', then make acceptable
                 # as user input.
@@ -99,8 +99,7 @@ class SpatialReference(GDALBase):
             raise SRSException(
                 "Could not create spatial reference from: %s" % srs_input
             )
-        else:
-            self.ptr = srs
+        self.ptr = srs
 
         if self.axis_order == AxisOrder.TRADITIONAL:
             capi.set_axis_strategy(self.ptr, self.axis_order)
@@ -140,8 +139,7 @@ class SpatialReference(GDALBase):
         """
         if isinstance(target, tuple):
             return self.attr_value(*target)
-        else:
-            return self.attr_value(target)
+        return self.attr_value(target)
 
     def __str__(self):
         "Use 'pretty' WKT."
@@ -198,12 +196,11 @@ class SpatialReference(GDALBase):
         "Return the name of this Spatial Reference."
         if self.projected:
             return self.attr_value("PROJCS")
-        elif self.geographic:
+        if self.geographic:
             return self.attr_value("GEOGCS")
-        elif self.local:
+        if self.local:
             return self.attr_value("LOCAL_CS")
-        else:
-            return None
+        return None
 
     @property
     def srid(self):

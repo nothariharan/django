@@ -155,12 +155,12 @@ class CreateModel(ModelOperation):
             and not self.options.get("proxy", False)
         ):
             return []
-        elif (
+        if (
             isinstance(operation, RenameModel)
             and self.name_lower == operation.old_name_lower
         ):
             return [replace(self, name=operation.new_name)]
-        elif (
+        if (
             isinstance(operation, AlterModelOptions)
             and self.name_lower == operation.name_lower
         ):
@@ -169,12 +169,12 @@ class CreateModel(ModelOperation):
                 if key not in operation.options:
                     options.pop(key, None)
             return [replace(self, options=options)]
-        elif (
+        if (
             isinstance(operation, AlterModelManagers)
             and self.name_lower == operation.name_lower
         ):
             return [replace(self, managers=operation.managers)]
-        elif (
+        if (
             isinstance(operation, AlterModelTable)
             and self.name_lower == operation.name_lower
         ):
@@ -184,7 +184,7 @@ class CreateModel(ModelOperation):
                     options={**self.options, "db_table": operation.table},
                 ),
             ]
-        elif (
+        if (
             isinstance(operation, AlterModelTableComment)
             and self.name_lower == operation.name_lower
         ):
@@ -197,7 +197,7 @@ class CreateModel(ModelOperation):
                     },
                 ),
             ]
-        elif (
+        if (
             isinstance(operation, AlterTogetherOptionOperation)
             and self.name_lower == operation.name_lower
         ):
@@ -206,11 +206,11 @@ class CreateModel(ModelOperation):
                     self,
                     options={
                         **self.options,
-                        **{operation.option_name: operation.option_value},
+                        operation.option_name: operation.option_value,
                     },
                 ),
             ]
-        elif (
+        if (
             isinstance(operation, AlterOrderWithRespectTo)
             and self.name_lower == operation.name_lower
         ):
@@ -223,7 +223,7 @@ class CreateModel(ModelOperation):
                     },
                 ),
             ]
-        elif (
+        if (
             isinstance(operation, FieldOperation)
             and self.name_lower == operation.model_name_lower
         ):
@@ -234,7 +234,7 @@ class CreateModel(ModelOperation):
                         fields=[*self.fields, (operation.name, operation.field)],
                     ),
                 ]
-            elif isinstance(operation, AlterField):
+            if isinstance(operation, AlterField):
                 return [
                     replace(
                         self,
@@ -244,7 +244,7 @@ class CreateModel(ModelOperation):
                         ],
                     ),
                 ]
-            elif isinstance(operation, RemoveField):
+            if isinstance(operation, RemoveField):
                 options = self.options.copy()
                 for option_name in ("unique_together", "index_together"):
                     option = options.pop(option_name, None)
@@ -276,7 +276,7 @@ class CreateModel(ModelOperation):
                         options=options,
                     ),
                 ]
-            elif isinstance(operation, RenameField):
+            if isinstance(operation, RenameField):
                 options = self.options.copy()
                 for option_name in ("unique_together", "index_together"):
                     option = options.get(option_name)
@@ -318,7 +318,7 @@ class CreateModel(ModelOperation):
                         },
                     ),
                 ]
-            elif isinstance(operation, RemoveIndex):
+            if isinstance(operation, RemoveIndex):
                 options_indexes = [
                     index
                     for index in self.options.get("indexes", [])
@@ -333,7 +333,7 @@ class CreateModel(ModelOperation):
                         },
                     ),
                 ]
-            elif isinstance(operation, AddConstraint):
+            if isinstance(operation, AddConstraint):
                 return [
                     replace(
                         self,
@@ -346,7 +346,7 @@ class CreateModel(ModelOperation):
                         },
                     ),
                 ]
-            elif isinstance(operation, AlterConstraint):
+            if isinstance(operation, AlterConstraint):
                 options_constraints = [
                     constraint
                     for constraint in self.options.get("constraints", [])
@@ -361,7 +361,7 @@ class CreateModel(ModelOperation):
                         },
                     ),
                 ]
-            elif isinstance(operation, RemoveConstraint):
+            if isinstance(operation, RemoveConstraint):
                 options_constraints = [
                     constraint
                     for constraint in self.options.get("constraints", [])

@@ -31,8 +31,7 @@ class CursorWrapper:
         cursor_attr = getattr(self.cursor, attr)
         if attr in CursorWrapper.WRAP_ERROR_ATTRS:
             return self.db.wrap_database_errors(cursor_attr)
-        else:
-            return cursor_attr
+        return cursor_attr
 
     def __iter__(self):
         with self.db.wrap_database_errors:
@@ -69,11 +68,10 @@ class CursorWrapper:
         with self.db.wrap_database_errors:
             if params is None and kparams is None:
                 return self.cursor.callproc(procname)
-            elif kparams is None:
+            if kparams is None:
                 return self.cursor.callproc(procname, params)
-            else:
-                params = params or ()
-                return self.cursor.callproc(procname, params, kparams)
+            params = params or ()
+            return self.cursor.callproc(procname, params, kparams)
 
     def execute(self, sql, params=None):
         return self._execute_with_wrappers(
@@ -101,8 +99,7 @@ class CursorWrapper:
             if params is None:
                 # params default might be backend specific.
                 return self.cursor.execute(sql)
-            else:
-                return self.cursor.execute(sql, params)
+            return self.cursor.execute(sql, params)
 
     def _executemany(self, sql, param_list, *ignored_wrapper_args):
         # Raise a warning during app initialization (stored_app_configs is only
@@ -329,7 +326,7 @@ def format_number(value, max_digits, decimal_places):
     else:
         context.traps[decimal.Rounded] = 1
         value = context.create_decimal(value)
-    return "{:f}".format(value)
+    return f"{value:f}"
 
 
 def strip_quotes(table_name):
