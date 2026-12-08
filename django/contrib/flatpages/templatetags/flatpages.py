@@ -97,5 +97,4 @@ def get_flatpages(parser, token):
             user = None
 
         return FlatpageNode(context_name, starts_with=prefix, user=user)
-    else:
-        raise template.TemplateSyntaxError(syntax_message)
+    raise template.TemplateSyntaxError(syntax_message)

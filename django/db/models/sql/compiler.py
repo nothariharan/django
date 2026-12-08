@@ -338,9 +338,7 @@ class SQLCompiler:
     def _order_by_pairs(self):
         if self.query.extra_order_by:
             ordering = self.query.extra_order_by
-        elif not self.query.default_ordering:
-            ordering = self.query.order_by
-        elif self.query.order_by:
+        elif not self.query.default_ordering or self.query.order_by:
             ordering = self.query.order_by
         elif (meta := self.query.get_meta()) and meta.ordering:
             ordering = meta.ordering
@@ -627,7 +625,7 @@ class SQLCompiler:
                 raise
         if not parts:
             raise EmptyResultSet
-        elif len(parts) == 1 and combinator == "union" and self.query.is_sliced:
+        if len(parts) == 1 and combinator == "union" and self.query.is_sliced:
             # A sliced union cannot be composed of a single component because
             # in the event the later is also sliced it might result in invalid
             # SQL due to the usage of multiple LIMIT clauses. Prevent that from
@@ -644,7 +642,7 @@ class SQLCompiler:
         sql_parts, args_parts = zip(
             *((braces.format(sql), args) for sql, args in parts)
         )
-        result = [" {} ".format(combinator_sql).join(sql_parts)]
+        result = [f" {combinator_sql} ".join(sql_parts)]
         params = []
         for part in args_parts:
             params.extend(part)
@@ -664,16 +662,16 @@ class SQLCompiler:
             # Wrap in a subquery if wrapping in parentheses isn't
             # supported.
             if not features.supports_parentheses_in_compound:
-                part_sql = "SELECT * FROM ({})".format(part_sql)
+                part_sql = f"SELECT * FROM ({part_sql})"
             # Add parentheses when combining with compound query if not
             # already added for all compound queries.
             elif (
                 self.query.subquery
                 or not features.supports_slicing_ordering_in_compound
             ):
-                part_sql = "({})".format(part_sql)
+                part_sql = f"({part_sql})"
         elif self.query.subquery and features.supports_slicing_ordering_in_compound:
-            part_sql = "({})".format(part_sql)
+            part_sql = f"({part_sql})"
         return part_sql, part_args
 
     def get_qualify_sql(self):
@@ -701,7 +699,7 @@ class SQLCompiler:
                 expr = expressions.pop()
                 if expr in replacements:
                     continue
-                elif select_alias := select.get(expr):
+                if select_alias := select.get(expr):
                     replacements[expr] = select_alias
                 elif isinstance(expr, Lookup):
                     expressions.extend(expr.get_source_expressions())
@@ -792,11 +790,9 @@ class SQLCompiler:
             combinator = self.query.combinator
             features = self.connection.features
             if combinator:
-                if not getattr(features, "supports_select_{}".format(combinator)):
+                if not getattr(features, f"supports_select_{combinator}"):
                     raise NotSupportedError(
-                        "{} is not supported on this database backend.".format(
-                            combinator
-                        )
+                        f"{combinator} is not supported on this database backend."
                     )
                 result, params = self.get_combinator_sql(
                     combinator, self.query.combinator_all
@@ -886,15 +882,15 @@ class SQLCompiler:
                         raise NotSupportedError(
                             "NOWAIT is not supported on this database backend."
                         )
-                    elif skip_locked and not features.has_select_for_update_skip_locked:
+                    if skip_locked and not features.has_select_for_update_skip_locked:
                         raise NotSupportedError(
                             "SKIP LOCKED is not supported on this database backend."
                         )
-                    elif of and not features.has_select_for_update_of:
+                    if of and not features.has_select_for_update_of:
                         raise NotSupportedError(
                             "FOR UPDATE OF is not supported on this database backend."
                         )
-                    elif no_key and not features.has_select_for_no_key_update:
+                    if no_key and not features.has_select_for_no_key_update:
                         raise NotSupportedError(
                             "FOR NO KEY UPDATE is not supported on this "
                             "database backend."
@@ -1638,8 +1634,7 @@ class SQLCompiler:
         except EmptyResultSet:
             if result_type == MULTI:
                 return iter([])
-            else:
-                return
+            return None
         if chunked_fetch:
             cursor = self.connection.chunked_cursor()
         else:
@@ -1673,7 +1668,7 @@ class SQLCompiler:
                 cursor.close()
         if result_type == NO_RESULTS:
             cursor.close()
-            return
+            return None
 
         result = cursor_iter(
             cursor,
@@ -1937,13 +1932,12 @@ class SQLInsertCompiler(SQLCompiler):
             if on_conflict_suffix_sql:
                 result.append(on_conflict_suffix_sql)
             return [(" ".join(result), tuple(p for ps in param_rows for p in ps))]
-        else:
-            if on_conflict_suffix_sql:
-                result.append(on_conflict_suffix_sql)
-            return [
-                (" ".join([*result, "VALUES (%s)" % ", ".join(p)]), vals)
-                for p, vals in zip(placeholder_rows, param_rows)
-            ]
+        if on_conflict_suffix_sql:
+            result.append(on_conflict_suffix_sql)
+        return [
+            (" ".join([*result, "VALUES (%s)" % ", ".join(p)]), vals)
+            for p, vals in zip(placeholder_rows, param_rows)
+        ]
 
     def execute_sql(self, returning_fields=None):
         assert not (

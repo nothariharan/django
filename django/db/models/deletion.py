@@ -265,8 +265,7 @@ class Collector:
                 objs[i : i + conn_batch_size]
                 for i in range(0, len(objs), conn_batch_size)
             ]
-        else:
-            return [objs]
+        return [objs]
 
     def collect(
         self,

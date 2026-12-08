@@ -414,7 +414,7 @@ class BaseModelAdmin(metaclass=forms.MediaDefiningClass):
 
         if callable(self.view_on_site):
             return self.view_on_site(obj)
-        elif hasattr(obj, "get_absolute_url"):
+        if hasattr(obj, "get_absolute_url"):
             # use the ContentType lookup if view_on_site is True
             return reverse(
                 "admin:view_on_site",
@@ -1135,19 +1135,18 @@ class ModelAdmin(BaseModelAdmin):
     ):
         if "action_location" in get_func_args(self.get_actions):
             return self.get_actions(request, action_location=action_location)
-        else:
-            warn_about_implementation(
-                "Overriding get_actions() without the 'action_location' parameter is "
-                "deprecated. Update the signature to get_actions(self, request, "
-                "action_location=ActionLocation.CHANGE_LIST).",
-                RemovedInDjango2028Warning,
-                self.get_actions,
-            )
-            if action_location == ActionLocation.CHANGE_FORM:
-                # Disable adding actions on change form when get_actions is
-                # overridden with old signature.
-                return {}
-            return self.get_actions(request)
+        warn_about_implementation(
+            "Overriding get_actions() without the 'action_location' parameter is "
+            "deprecated. Update the signature to get_actions(self, request, "
+            "action_location=ActionLocation.CHANGE_LIST).",
+            RemovedInDjango2028Warning,
+            self.get_actions,
+        )
+        if action_location == ActionLocation.CHANGE_FORM:
+            # Disable adding actions on change form when get_actions is
+            # overridden with old signature.
+            return {}
+        return self.get_actions(request)
 
     def get_actions(self, request, action_location=ActionLocation.CHANGE_LIST):
         """
@@ -1175,16 +1174,15 @@ class ModelAdmin(BaseModelAdmin):
                 default_choices=default_choices,
                 action_location=action_location,
             )
-        else:
-            warn_about_implementation(
-                "Overriding get_action_choices() without the 'action_location' "
-                "parameter is deprecated. Update the signature to "
-                "get_action_choices(self, request, default_choices=None, "
-                "action_location=ActionLocation.CHANGE_LIST).",
-                RemovedInDjango2028Warning,
-                self.get_action_choices,
-            )
-            return self.get_action_choices(request, default_choices=default_choices)
+        warn_about_implementation(
+            "Overriding get_action_choices() without the 'action_location' "
+            "parameter is deprecated. Update the signature to "
+            "get_action_choices(self, request, default_choices=None, "
+            "action_location=ActionLocation.CHANGE_LIST).",
+            RemovedInDjango2028Warning,
+            self.get_action_choices,
+        )
+        return self.get_action_choices(request, default_choices=default_choices)
 
     def _get_choice_description(self, action, action_location):
         if action_location == ActionLocation.CHANGE_LIST:
@@ -1276,9 +1274,8 @@ class ModelAdmin(BaseModelAdmin):
             or not list_display
         ):
             return self.list_display_links
-        else:
-            # Use only the first item in list_display as link
-            return list(list_display)[:1]
+        # Use only the first item in list_display as link
+        return list(list_display)[:1]
 
     def get_list_filter(self, request):
         """
@@ -1317,9 +1314,9 @@ class ModelAdmin(BaseModelAdmin):
             """
             if field_name.startswith("^"):
                 return "%s__istartswith" % field_name.removeprefix("^"), None
-            elif field_name.startswith("="):
+            if field_name.startswith("="):
                 return "%s__iexact" % field_name.removeprefix("="), None
-            elif field_name.startswith("@"):
+            if field_name.startswith("@"):
                 return "%s__search" % field_name.removeprefix("@"), None
             # Use field_name if it includes a lookup.
             opts = queryset.model._meta
@@ -1654,7 +1651,7 @@ class ModelAdmin(BaseModelAdmin):
                 },
             )
 
-        elif "_continue" in request.POST or (
+        if "_continue" in request.POST or (
             # Redirecting after "Save as new".
             "_saveasnew" in request.POST
             and self.save_as_continue
@@ -1676,7 +1673,7 @@ class ModelAdmin(BaseModelAdmin):
             )
             return HttpResponseRedirect(post_url_continue)
 
-        elif "_addanother" in request.POST:
+        if "_addanother" in request.POST:
             msg = format_html(
                 _(
                     "The {name} “{obj}” was added successfully. You may add another "
@@ -1696,12 +1693,11 @@ class ModelAdmin(BaseModelAdmin):
             )
             return HttpResponseRedirect(redirect_url)
 
-        else:
-            msg = format_html(
-                _("The {name} “{obj}” was added successfully."), **msg_dict
-            )
-            self.message_user(request, msg, messages.SUCCESS)
-            return self.response_post_save_add(request, obj)
+        msg = format_html(
+            _("The {name} “{obj}” was added successfully."), **msg_dict
+        )
+        self.message_user(request, msg, messages.SUCCESS)
+        return self.response_post_save_add(request, obj)
 
     def response_change(self, request, obj):
         """
@@ -1767,7 +1763,7 @@ class ModelAdmin(BaseModelAdmin):
             )
             return HttpResponseRedirect(redirect_url)
 
-        elif "_addanother" in request.POST:
+        if "_addanother" in request.POST:
             msg = format_html(
                 _(
                     "The {name} “{obj}” was changed successfully. You may add another "
@@ -1790,12 +1786,11 @@ class ModelAdmin(BaseModelAdmin):
             )
             return HttpResponseRedirect(redirect_url)
 
-        else:
-            msg = format_html(
-                _("The {name} “{obj}” was changed successfully."), **msg_dict
-            )
-            self.message_user(request, msg, messages.SUCCESS)
-            return self.response_post_save_change(request, obj)
+        msg = format_html(
+            _("The {name} “{obj}” was changed successfully."), **msg_dict
+        )
+        self.message_user(request, msg, messages.SUCCESS)
+        return self.response_post_save_change(request, obj)
 
     def _response_post_save(self, request, obj):
         if self.has_view_or_change_permission(request):
@@ -1913,12 +1908,10 @@ class ModelAdmin(BaseModelAdmin):
             # little HTTP citizen and redirect back to the changelist page.
             if isinstance(response, HttpResponseBase):
                 return response
-            else:
-                return HttpResponseRedirect(request.get_full_path())
-        else:
-            msg = _("No action selected.")
-            self.message_user(request, msg, messages.WARNING)
-            return None
+            return HttpResponseRedirect(request.get_full_path())
+        msg = _("No action selected.")
+        self.message_user(request, msg, messages.WARNING)
+        return None
 
     def response_delete(self, request, obj_display, obj_id):
         """
@@ -1982,10 +1975,8 @@ class ModelAdmin(BaseModelAdmin):
             request,
             self.delete_confirmation_template
             or [
-                "admin/{}/{}/delete_confirmation.html".format(
-                    app_label, self.opts.model_name
-                ),
-                "admin/{}/delete_confirmation.html".format(app_label),
+                f"admin/{app_label}/{self.opts.model_name}/delete_confirmation.html",
+                f"admin/{app_label}/delete_confirmation.html",
                 "admin/delete_confirmation.html",
             ],
             context,
@@ -2157,11 +2148,9 @@ class ModelAdmin(BaseModelAdmin):
                 if add:
                     self.log_addition(request, new_object, change_message)
                     return self.response_add(request, new_object)
-                else:
-                    self.log_change(request, new_object, change_message)
-                    return self.response_change(request, new_object)
-            else:
-                form_validated = False
+                self.log_change(request, new_object, change_message)
+                return self.response_change(request, new_object)
+            form_validated = False
         else:
             if add:
                 initial = self.get_changeform_initial_data(request)
@@ -2254,7 +2243,7 @@ class ModelAdmin(BaseModelAdmin):
     def _get_edited_object_pks(self, request, prefix):
         """Return POST data values of list_editable primary keys."""
         pk_pattern = re.compile(
-            r"{}-\d+-{}$".format(re.escape(prefix), self.opts.pk.name)
+            rf"{re.escape(prefix)}-\d+-{self.opts.pk.name}$"
         )
         return [value for key, value in request.POST.items() if pk_pattern.match(key)]
 
@@ -2376,8 +2365,7 @@ class ModelAdmin(BaseModelAdmin):
                 )
                 if response:
                     return response
-                else:
-                    action_failed = True
+                action_failed = True
             else:
                 msg = _(
                     "Items must be selected in order to perform "
@@ -2402,8 +2390,7 @@ class ModelAdmin(BaseModelAdmin):
                 )
                 if response:
                     return response
-                else:
-                    action_failed = True
+                action_failed = True
 
         if action_failed:
             # Redirect back to the changelist page to avoid resubmitting the
@@ -2678,7 +2665,7 @@ class ModelAdmin(BaseModelAdmin):
                 """Return whether or not the user deleted the form."""
                 return (
                     inline.has_delete_permission(request, obj)
-                    and "{}-{}-DELETE".format(formset.prefix, index) in request.POST
+                    and f"{formset.prefix}-{index}-DELETE" in request.POST
                 )
 
             # Bypass validation of each view-only inline form (since the form's

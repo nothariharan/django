@@ -306,7 +306,7 @@ class DistanceLookupBase(GISLookup):
             raise ValueError(
                 "2, 3, or 4-element tuple required for '%s' lookup." % self.lookup_name
             )
-        elif len(self.rhs_params) == 3 and self.rhs_params[2] != "spheroid":
+        if len(self.rhs_params) == 3 and self.rhs_params[2] != "spheroid":
             raise ValueError(
                 "For 4-element tuples the last argument must be the 'spheroid' "
                 "directive."

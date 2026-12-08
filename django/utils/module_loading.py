@@ -24,29 +24,28 @@ def import_string(dotted_path):
     """
     if "." not in dotted_path:
         return cached_import(dotted_path)
-    else:
-        # Force a consistent state by eagerly importing the entire dotted path.
-        try:
-            cached_import(dotted_path)
-        except ImportError:
-            pass
+    # Force a consistent state by eagerly importing the entire dotted path.
+    try:
+        cached_import(dotted_path)
+    except ImportError:
+        pass
 
-        module_path, class_name = dotted_path.rsplit(".", 1)
-        module = cached_import(module_path)
+    module_path, class_name = dotted_path.rsplit(".", 1)
+    module = cached_import(module_path)
 
-        # Attempt getattr first, which will return any named objects
-        # in a loaded module or a previously loaded submodule.
+    # Attempt getattr first, which will return any named objects
+    # in a loaded module or a previously loaded submodule.
+    try:
+        import_target = getattr(module, class_name)
+    except AttributeError:
         try:
-            import_target = getattr(module, class_name)
-        except AttributeError:
-            try:
-                import_target = cached_import(dotted_path)
-            except ImportError as err:
-                raise ImportError(
-                    'Module "%s" does not define a "%s" attribute/class'
-                    % (module_path, class_name)
-                ) from err
-        return import_target
+            import_target = cached_import(dotted_path)
+        except ImportError as err:
+            raise ImportError(
+                'Module "%s" does not define a "%s" attribute/class'
+                % (module_path, class_name)
+            ) from err
+    return import_target
 
 
 def autodiscover_modules(*args, **kwargs):
@@ -114,10 +113,9 @@ def module_dir(module):
     paths = list(getattr(module, "__path__", []))
     if len(paths) == 1:
         return paths[0]
-    else:
-        filename = getattr(module, "__file__", None)
-        if filename is not None:
-            return os.path.dirname(filename)
+    filename = getattr(module, "__file__", None)
+    if filename is not None:
+        return os.path.dirname(filename)
     raise ValueError("Cannot determine directory containing %s" % module)
 
 

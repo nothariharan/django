@@ -198,9 +198,9 @@ def naturalday(value, arg=None):
     delta = value - today
     if delta.days == 0:
         return _("today")
-    elif delta.days == 1:
+    if delta.days == 1:
         return _("tomorrow")
-    elif delta.days == -1:
+    if delta.days == -1:
         return _("yesterday")
     return defaultfilters.date(value, arg)
 
@@ -316,31 +316,28 @@ class NaturalTimeFormatter:
                         value, now, time_strings=cls.past_substrings
                     ),
                 }
-            elif delta.seconds == 0:
+            if delta.seconds == 0:
                 return cls.time_strings["now"]
-            elif delta.seconds < 60:
+            if delta.seconds < 60:
                 return cls.time_strings["past-second"] % {"count": delta.seconds}
-            elif delta.seconds // 60 < 60:
+            if delta.seconds // 60 < 60:
                 count = delta.seconds // 60
                 return cls.time_strings["past-minute"] % {"count": count}
-            else:
-                count = delta.seconds // 60 // 60
-                return cls.time_strings["past-hour"] % {"count": count}
-        else:
-            delta = value - now
-            if delta.days != 0:
-                return cls.time_strings["future-day"] % {
-                    "delta": defaultfilters.timeuntil(
-                        value, now, time_strings=cls.future_substrings
-                    ),
-                }
-            elif delta.seconds == 0:
-                return cls.time_strings["now"]
-            elif delta.seconds < 60:
-                return cls.time_strings["future-second"] % {"count": delta.seconds}
-            elif delta.seconds // 60 < 60:
-                count = delta.seconds // 60
-                return cls.time_strings["future-minute"] % {"count": count}
-            else:
-                count = delta.seconds // 60 // 60
-                return cls.time_strings["future-hour"] % {"count": count}
+            count = delta.seconds // 60 // 60
+            return cls.time_strings["past-hour"] % {"count": count}
+        delta = value - now
+        if delta.days != 0:
+            return cls.time_strings["future-day"] % {
+                "delta": defaultfilters.timeuntil(
+                    value, now, time_strings=cls.future_substrings
+                ),
+            }
+        if delta.seconds == 0:
+            return cls.time_strings["now"]
+        if delta.seconds < 60:
+            return cls.time_strings["future-second"] % {"count": delta.seconds}
+        if delta.seconds // 60 < 60:
+            count = delta.seconds // 60
+            return cls.time_strings["future-minute"] % {"count": count}
+        count = delta.seconds // 60 // 60
+        return cls.time_strings["future-hour"] % {"count": count}

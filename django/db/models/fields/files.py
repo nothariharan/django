@@ -287,8 +287,7 @@ class FileField(Field):
                     id="fields.E201",
                 )
             ]
-        else:
-            return []
+        return []
 
     def _check_upload_to(self):
         if isinstance(self.upload_to, str) and self.upload_to.startswith("/"):
@@ -301,8 +300,7 @@ class FileField(Field):
                     hint="Remove the leading slash.",
                 )
             ]
-        else:
-            return []
+        return []
 
     def deconstruct(self):
         name, path, args, kwargs = super().deconstruct()

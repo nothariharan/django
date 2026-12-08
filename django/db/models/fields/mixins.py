@@ -57,8 +57,7 @@ class CheckFieldDefaultMixin:
                     id="fields.E010",
                 )
             ]
-        else:
-            return []
+        return []
 
     def check(self, **kwargs):
         errors = super().check(**kwargs)

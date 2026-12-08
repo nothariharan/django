@@ -527,9 +527,8 @@ class InlineAdminForm(AdminForm):
     def fk_field(self):
         fk = getattr(self.formset, "fk", None)
         if fk:
-            return AdminField(self.form, fk.name, False)
-        else:
-            return ""
+            return AdminField(self.form, fk.attname, False)
+        return ""
 
     def deletion_field(self):
         from django.forms.formsets import DELETION_FIELD_NAME

@@ -373,10 +373,9 @@ class OGRGeometry(GDALBase):
             from django.contrib.gis.geos import GEOSGeometry
 
             return GEOSGeometry(self._geos_ptr(), self.srid)
-        else:
-            from django.contrib.gis.geos import GEOSException
+        from django.contrib.gis.geos import GEOSException
 
-            raise GEOSException(f"GEOS does not support {self.__class__.__qualname__}.")
+        raise GEOSException(f"GEOS does not support {self.__class__.__qualname__}.")
 
     @property
     def gml(self):
@@ -441,8 +440,7 @@ class OGRGeometry(GDALBase):
         srs = self.srs
         if srs and srs.srid:
             return "SRID=%s;%s" % (srs.srid, self.wkt)
-        else:
-            return self.wkt
+        return self.wkt
 
     # #### Geometry Methods ####
     def clone(self):
@@ -536,8 +534,7 @@ class OGRGeometry(GDALBase):
         "A helper routine for the OGR routines that generate geometries."
         if isinstance(other, OGRGeometry):
             return OGRGeometry(gen_func(self.ptr, other.ptr), self.srs)
-        else:
-            return OGRGeometry(gen_func(self.ptr), self.srs)
+        return OGRGeometry(gen_func(self.ptr), self.srs)
 
     @property
     def boundary(self):
@@ -651,7 +648,7 @@ class LineString(OGRGeometry):
             dim = self.coord_dim
             if dim == 1:
                 return (x.value,)
-            elif dim == 2:
+            if dim == 2:
                 return (x.value, y.value)
         else:
             raise IndexError(
@@ -715,10 +712,9 @@ class Polygon(OGRGeometry):
             return OGRGeometry(
                 capi.clone_geom(capi.get_geom_ref(self.ptr, index)), self.srs
             )
-        else:
-            raise IndexError(
-                "Index out of range when accessing rings of a polygon: %s." % index
-            )
+        raise IndexError(
+            "Index out of range when accessing rings of a polygon: %s." % index
+        )
 
     # Polygon Properties
     @property
@@ -764,11 +760,10 @@ class GeometryCollection(OGRGeometry):
             return OGRGeometry(
                 capi.clone_geom(capi.get_geom_ref(self.ptr, index)), self.srs
             )
-        else:
-            raise IndexError(
-                "Index out of range when accessing geometry in a collection: %s."
-                % index
-            )
+        raise IndexError(
+            "Index out of range when accessing geometry in a collection: %s."
+            % index
+        )
 
     def __len__(self):
         "Return the number of geometries in this Geometry Collection."

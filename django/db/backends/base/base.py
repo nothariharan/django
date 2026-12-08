@@ -149,10 +149,9 @@ class BaseDatabaseWrapper:
         """
         if not settings.USE_TZ:
             return None
-        elif self.settings_dict["TIME_ZONE"] is None:
+        if self.settings_dict["TIME_ZONE"] is None:
             return datetime.UTC
-        else:
-            return zoneinfo.ZoneInfo(self.settings_dict["TIME_ZONE"])
+        return zoneinfo.ZoneInfo(self.settings_dict["TIME_ZONE"])
 
     @cached_property
     def timezone_name(self):
@@ -161,10 +160,9 @@ class BaseDatabaseWrapper:
         """
         if not settings.USE_TZ:
             return settings.TIME_ZONE
-        elif self.settings_dict["TIME_ZONE"] is None:
+        if self.settings_dict["TIME_ZONE"] is None:
             return "UTC"
-        else:
-            return self.settings_dict["TIME_ZONE"]
+        return self.settings_dict["TIME_ZONE"]
 
     @property
     def queries_logged(self):
@@ -174,8 +172,8 @@ class BaseDatabaseWrapper:
     def queries(self):
         if len(self.queries_log) == self.queries_log.maxlen:
             warnings.warn(
-                "Limit for query logging exceeded, only the last {} queries "
-                "will be returned.".format(self.queries_log.maxlen),
+                f"Limit for query logging exceeded, only the last {self.queries_log.maxlen} queries "
+                "will be returned.",
                 stacklevel=2,
             )
         return list(self.queries_log)
@@ -388,7 +386,7 @@ class BaseDatabaseWrapper:
         rollback or commit. Do nothing if savepoints are not supported.
         """
         if not self._savepoint_allowed():
-            return
+            return None
 
         thread_ident = _thread.get_ident()
         tid = str(thread_ident).replace("-", "")
@@ -550,7 +548,6 @@ class BaseDatabaseWrapper:
         Backends can implement as needed to re-enable foreign key constraint
         checking.
         """
-        pass
 
     def check_constraints(self, table_names=None):
         """
@@ -558,7 +555,6 @@ class BaseDatabaseWrapper:
         checking (e.g. via "SET CONSTRAINTS ALL IMMEDIATE"). Should raise an
         IntegrityError if any invalid foreign key references are encountered.
         """
-        pass
 
     # ##### Connection termination handling #####
 
@@ -656,7 +652,6 @@ class BaseDatabaseWrapper:
         Hook to do any database check or preparation, generally called before
         migrating a project or an app.
         """
-        pass
 
     @cached_property
     def wrap_database_errors(self):

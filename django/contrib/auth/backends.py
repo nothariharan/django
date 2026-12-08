@@ -68,7 +68,7 @@ class ModelBackend(BaseBackend):
         if username is None:
             username = kwargs.get(UserModel.USERNAME_FIELD)
         if username is None or password is None:
-            return
+            return None
         try:
             user = UserModel._default_manager.get_by_natural_key(username)
         except UserModel.DoesNotExist:
@@ -84,7 +84,7 @@ class ModelBackend(BaseBackend):
         if username is None:
             username = kwargs.get(UserModel.USERNAME_FIELD)
         if username is None or password is None:
-            return
+            return None
         try:
             user = await UserModel._default_manager.aget_by_natural_key(username)
         except UserModel.DoesNotExist:
@@ -280,7 +280,7 @@ class RemoteUserBackend(ModelBackend):
         object with the given username is not found in the database.
         """
         if not remote_user:
-            return
+            return None
         created = False
         user = None
         username = self.clean_username(remote_user)
@@ -303,7 +303,7 @@ class RemoteUserBackend(ModelBackend):
     async def aauthenticate(self, request, remote_user):
         """See authenticate()."""
         if not remote_user:
-            return
+            return None
         created = False
         user = None
         username = self.clean_username(remote_user)

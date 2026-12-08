@@ -73,11 +73,10 @@ def technical_500_response(request, exc_type, exc_value, tb, status_code=500):
     if preferred_type == "text/html":
         html = reporter.get_traceback_html()
         return HttpResponse(html, status=status_code, content_type="text/html")
-    else:
-        text = reporter.get_traceback_text()
-        return HttpResponse(
-            text, status=status_code, content_type="text/plain; charset=utf-8"
-        )
+    text = reporter.get_traceback_text()
+    return HttpResponse(
+        text, status=status_code, content_type="text/plain; charset=utf-8"
+    )
 
 
 @functools.lru_cache
@@ -229,7 +228,7 @@ class SafeExceptionReporterFilter:
             # MultiValueDicts will have a return value.
             is_multivalue_dict = isinstance(value, MultiValueDict)
         except Exception as e:
-            return "{!r} while evaluating {!r}".format(e, value)
+            return f"{e!r} while evaluating {value!r}"
 
         if is_multivalue_dict:
             # Cleanse MultiValueDicts (request.POST is the one we usually care
@@ -336,11 +335,7 @@ class ExceptionReporter:
         Return an absolute URI from variables available in this request. Skip
         allowed hosts protection, so may return insecure URI.
         """
-        return "{scheme}://{host}{path}".format(
-            scheme=self.request.scheme,
-            host=self.request._get_raw_host(),
-            path=self.request.get_full_path(),
-        )
+        return f"{self.request.scheme}://{self.request._get_raw_host()}{self.request.get_full_path()}"
 
     def get_traceback_data(self):
         """Return a dictionary containing traceback information."""

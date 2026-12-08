@@ -61,7 +61,7 @@ class MigrationOptimizer:
                         break
                     new_operations.extend(operations[i + j + 2 :])
                     return new_operations
-                elif not result:
+                if not result:
                     # Can't perform a right reduction.
                     right = False
             else:

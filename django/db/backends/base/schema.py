@@ -575,7 +575,7 @@ class BaseDatabaseSchemaEditor:
             index.contains_expressions
             and not self.connection.features.supports_expression_indexes
         ):
-            return None
+            return
         # Index.create_sql returns interpolated SQL which makes params=None a
         # necessity to avoid escaping attempts on execution.
         self.execute(index.create_sql(model, self), params=None)
@@ -586,7 +586,7 @@ class BaseDatabaseSchemaEditor:
             index.contains_expressions
             and not self.connection.features.supports_expression_indexes
         ):
-            return None
+            return
         self.execute(index.remove_sql(model, self))
 
     def rename_index(self, model, old_index, new_index):
@@ -769,7 +769,7 @@ class BaseDatabaseSchemaEditor:
         definition, params = self.column_sql(model, field, include_default=True)
         # It might not actually have a column behind it
         if definition is None:
-            return
+            return None
         if col_type_suffix := field.db_type_suffix(connection=self.connection):
             definition += f" {col_type_suffix}"
         # Check constraints can go on the column SQL here
@@ -856,7 +856,7 @@ class BaseDatabaseSchemaEditor:
             return self.delete_model(field.remote_field.through)
         # It might not actually have a column behind it
         if field.db_parameters(connection=self.connection)["type"] is None:
-            return
+            return None
         # Drop any FK constraints, MySQL requires explicit deletion
         if field.remote_field:
             fk_names = self._constraint_names(model, [field.column], foreign_key=True)
@@ -887,7 +887,7 @@ class BaseDatabaseSchemaEditor:
         `old_field` precisely.
         """
         if not self._field_should_be_altered(old_field, new_field):
-            return
+            return None
         # Ensure this field is even column-based
         old_db_params = old_field.db_parameters(connection=self.connection)
         old_type = old_db_params["type"]
@@ -902,7 +902,7 @@ class BaseDatabaseSchemaEditor:
                 "db_type (are you using a badly-written custom field?)"
                 % (old_field, new_field),
             )
-        elif (
+        if (
             old_type is None
             and new_type is None
             and (
@@ -913,7 +913,7 @@ class BaseDatabaseSchemaEditor:
             )
         ):
             return self._alter_many_to_many(model, old_field, new_field, strict)
-        elif (
+        if (
             old_type is None
             and new_type is None
             and (
@@ -924,14 +924,14 @@ class BaseDatabaseSchemaEditor:
             )
         ):
             # Both sides have through models; this is a no-op.
-            return
-        elif old_type is None or new_type is None:
+            return None
+        if old_type is None or new_type is None:
             raise ValueError(
                 "Cannot alter field %s into %s - they are not compatible types "
                 "(you cannot alter to or from M2M fields, or add or remove "
                 "through= on M2M fields)" % (old_field, new_field)
             )
-        elif old_field.generated != new_field.generated or (
+        if old_field.generated != new_field.generated or (
             new_field.generated and old_field.db_persist != new_field.db_persist
         ):
             modifying_generated_field = True
@@ -1377,22 +1377,21 @@ class BaseDatabaseSchemaEditor:
             and new_field.empty_strings_allowed
         ):
             # The field is nullable in the database anyway, leave it alone.
-            return
-        else:
-            new_db_params = new_field.db_parameters(connection=self.connection)
-            sql = (
-                self.sql_alter_column_null
-                if new_field.null
-                else self.sql_alter_column_not_null
-            )
-            return (
-                sql
-                % {
-                    "column": self.quote_name(new_field.column),
-                    "type": new_db_params["type"],
-                },
-                [],
-            )
+            return None
+        new_db_params = new_field.db_parameters(connection=self.connection)
+        sql = (
+            self.sql_alter_column_null
+            if new_field.null
+            else self.sql_alter_column_not_null
+        )
+        return (
+            sql
+            % {
+                "column": self.quote_name(new_field.column),
+                "type": new_db_params["type"],
+            },
+            [],
+        )
 
     def _alter_column_default_sql(self, model, old_field, new_field, drop=False):
         """
@@ -1847,7 +1846,7 @@ class BaseDatabaseSchemaEditor:
     def _unique_index_nulls_distinct_sql(self, nulls_distinct):
         if nulls_distinct is False:
             return " NULLS NOT DISTINCT"
-        elif nulls_distinct is True:
+        if nulls_distinct is True:
             return " NULLS DISTINCT"
         return ""
 

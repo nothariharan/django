@@ -179,24 +179,22 @@ class BaseFormSet(RenderableFormMixin):
             return min(
                 self.management_form.cleaned_data[TOTAL_FORM_COUNT], self.absolute_max
             )
-        else:
-            initial_forms = self.initial_form_count()
-            total_forms = max(initial_forms, self.min_num) + self.extra
-            # Allow all existing related objects/inlines to be displayed,
-            # but don't allow extra beyond max_num.
-            if initial_forms > self.max_num >= 0:
-                total_forms = initial_forms
-            elif total_forms > self.max_num >= 0:
-                total_forms = self.max_num
+        initial_forms = self.initial_form_count()
+        total_forms = max(initial_forms, self.min_num) + self.extra
+        # Allow all existing related objects/inlines to be displayed,
+        # but don't allow extra beyond max_num.
+        if initial_forms > self.max_num >= 0:
+            total_forms = initial_forms
+        elif total_forms > self.max_num >= 0:
+            total_forms = self.max_num
         return total_forms
 
     def initial_form_count(self):
         """Return the number of forms that are required in this FormSet."""
         if self.is_bound:
             return self.management_form.cleaned_data[INITIAL_FORM_COUNT]
-        else:
-            # Use the length of the initial data if it's there, 0 otherwise.
-            initial_forms = len(self.initial) if self.initial else 0
+        # Use the length of the initial data if it's there, 0 otherwise.
+        initial_forms = len(self.initial) if self.initial else 0
         return initial_forms
 
     @cached_property
@@ -469,7 +467,6 @@ class BaseFormSet(RenderableFormMixin):
         will not be associated with a particular form; it will be accessible
         via formset.non_form_errors()
         """
-        pass
 
     def has_changed(self):
         """Return True if data in any form differs from initial."""
@@ -512,8 +509,7 @@ class BaseFormSet(RenderableFormMixin):
         """
         if self.forms:
             return self.forms[0].is_multipart()
-        else:
-            return self.empty_form.is_multipart()
+        return self.empty_form.is_multipart()
 
     @property
     def media(self):
@@ -521,8 +517,7 @@ class BaseFormSet(RenderableFormMixin):
         # interrogate the first form for media.
         if self.forms:
             return self.forms[0].media
-        else:
-            return self.empty_form.media
+        return self.empty_form.media
 
     @property
     def template_name(self):

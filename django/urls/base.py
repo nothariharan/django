@@ -88,8 +88,7 @@ def reverse(
                         "%s is not a registered namespace inside '%s'"
                         % (key, ":".join(resolved_path))
                     )
-                else:
-                    raise NoReverseMatch("%s is not a registered namespace" % key)
+                raise NoReverseMatch("%s is not a registered namespace" % key)
         if ns_pattern:
             resolver = get_ns_resolver(
                 ns_pattern, resolver, tuple(ns_converters.items())

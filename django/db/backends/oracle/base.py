@@ -395,7 +395,7 @@ class DatabaseWrapper(BaseDatabaseWrapper):
     def close_if_health_check_failed(self):
         if self.pool:
             # The pool only returns healthy connections.
-            return
+            return None
         return super().close_if_health_check_failed()
 
     @cached_property
@@ -563,7 +563,7 @@ class FormatStylePlaceholderCursor:
             )
         # oracledb 2.0.0+ returns NCLOB columns with IS JSON constraints as
         # dicts. Use a no-op converter to avoid this.
-        elif defaultType == Database.DB_TYPE_NCLOB:
+        if defaultType == Database.DB_TYPE_NCLOB:
             return cursor.var(Database.DB_TYPE_NCLOB, arraysize=cursor.arraysize)
 
     def _format_params(self, params):
@@ -596,8 +596,7 @@ class FormatStylePlaceholderCursor:
         # Try dict handling; if that fails, treat as sequence
         if hasattr(params, "items"):
             return {k: v.force_bytes for k, v in params.items()}
-        else:
-            return [p.force_bytes for p in params]
+        return [p.force_bytes for p in params]
 
     def _fix_for_params(self, query, params, unify_by_values=False):
         # oracledb wants no trailing ';' for SQL statements. For PL/SQL, it

@@ -47,7 +47,7 @@ class BaseHandler:
                     "Middleware %s must have at least one of "
                     "sync_capable/async_capable set to True." % middleware_path
                 )
-            elif not handler_is_async and middleware_can_sync:
+            if not handler_is_async and middleware_can_sync:
                 middleware_is_async = False
             else:
                 middleware_is_async = middleware_can_async
@@ -335,7 +335,7 @@ class BaseHandler:
                 "%s didn't return an HttpResponse object. It returned None "
                 "instead." % name
             )
-        elif asyncio.iscoroutine(response):
+        if asyncio.iscoroutine(response):
             raise ValueError(
                 "%s didn't return an HttpResponse object. It returned an "
                 "unawaited coroutine instead. You may need to add an 'await' "

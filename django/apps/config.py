@@ -88,7 +88,7 @@ class AppConfig:
                 "you must configure this app with an AppConfig subclass "
                 "with a 'path' class attribute." % (module, paths)
             )
-        elif not paths:
+        if not paths:
             raise ImproperlyConfigured(
                 "The app module %r has no filesystem location, "
                 "you must configure this app with an AppConfig subclass "
@@ -148,7 +148,7 @@ class AppConfig:
                             "%r declares more than one default AppConfig: "
                             "%s." % (mod_path, ", ".join(candidates))
                         )
-                    elif len(app_configs) == 1:
+                    if len(app_configs) == 1:
                         app_config_class = app_configs[0][1]
 
             # Use the default app config class if we didn't find anything.
@@ -188,9 +188,8 @@ class AppConfig:
                 if candidates:
                     msg += " Choices are: %s." % ", ".join(candidates)
                 raise ImportError(msg)
-            else:
-                # Re-trigger the module import exception.
-                import_module(entry)
+            # Re-trigger the module import exception.
+            import_module(entry)
 
         # Check for obvious errors. (This check prevents duck typing, but
         # it could be removed if it became a problem in practice.)

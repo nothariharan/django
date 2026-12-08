@@ -264,8 +264,7 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
                 )
 
             return "geography(%s,%d)" % (geom_type, f.srid)
-        else:
-            return "geometry(%s,%d)" % (geom_type, f.srid)
+        return "geometry(%s,%d)" % (geom_type, f.srid)
 
     def get_distance(self, f, dist_val, lookup_type):
         """
@@ -374,14 +373,12 @@ class PostGISOperations(BaseSpatialOperations, DatabaseOperations):
         m = proj_regex.search(proj_ver_str)
         if m:
             return tuple(map(int, m.groups()))
-        else:
-            raise Exception("Could not determine PROJ version from PostGIS.")
+        raise Exception("Could not determine PROJ version from PostGIS.")
 
     def spatial_aggregate_name(self, agg_name):
         if agg_name == "Extent3D":
             return self.extent3d
-        else:
-            return self.geom_func_prefix + agg_name
+        return self.geom_func_prefix + agg_name
 
     # Routines for getting the OGC-compliant models.
     def geometry_columns(self):

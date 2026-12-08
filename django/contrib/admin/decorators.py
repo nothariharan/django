@@ -44,8 +44,7 @@ def action(
 
     if function is None:
         return decorator
-    else:
-        return decorator(function)
+    return decorator(function)
 
 
 def display(
@@ -90,8 +89,7 @@ def display(
 
     if function is None:
         return decorator
-    else:
-        return decorator(function)
+    return decorator(function)
 
 
 def register(*models, site=None):

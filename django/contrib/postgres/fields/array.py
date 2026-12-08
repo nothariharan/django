@@ -370,8 +370,7 @@ class SliceTransform(Transform):
         # self.start is set to 1 if slice start is not provided.
         if self.end is None:
             return f"({lhs})[%s:]", (*params, self.start)
-        else:
-            return f"({lhs})[%s:%s]", (*params, self.start, self.end)
+        return f"({lhs})[%s:%s]", (*params, self.start, self.end)
 
 
 class SliceTransformFactory:

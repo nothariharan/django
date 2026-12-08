@@ -160,9 +160,9 @@ class CheckURLMixin:
         """
         Format the URL pattern for display in warning messages.
         """
-        description = "'{}'".format(self)
+        description = f"'{self}'"
         if self.name:
-            description += " [name='{}']".format(self.name)
+            description += f" [name='{self.name}']"
         return description
 
     def _check_pattern_startswith_slash(self):
@@ -177,16 +177,13 @@ class CheckURLMixin:
             "/"
         ):
             warning = Warning(
-                "Your URL pattern {} has a route beginning with a '/'. Remove this "
+                f"Your URL pattern {self.describe()} has a route beginning with a '/'. Remove this "
                 "slash as it is unnecessary. If this pattern is targeted in an "
-                "include(), ensure the include() pattern has a trailing '/'.".format(
-                    self.describe()
-                ),
+                "include(), ensure the include() pattern has a trailing '/'.",
                 id="urls.W002",
             )
             return [warning]
-        else:
-            return []
+        return []
 
 
 class RegexPattern(CheckURLMixin):
@@ -226,14 +223,13 @@ class RegexPattern(CheckURLMixin):
         if self._regex.endswith("$") and not self._regex.endswith(r"\$"):
             return [
                 Warning(
-                    "Your URL pattern {} uses include with a route ending with a '$'. "
+                    f"Your URL pattern {self.describe()} uses include with a route ending with a '$'. "
                     "Remove the dollar from the route to avoid problems including "
-                    "URLs.".format(self.describe()),
+                    "URLs.",
                     id="urls.W001",
                 )
             ]
-        else:
-            return []
+        return []
 
     def __str__(self):
         return str(self._regex)
@@ -354,9 +350,9 @@ class RoutePattern(CheckURLMixin):
         if "(?P<" in route or route.startswith("^") or route.endswith("$"):
             warnings.append(
                 Warning(
-                    "Your URL pattern {} has a route that contains '(?P<', begins "
+                    f"Your URL pattern {self.describe()} has a route that contains '(?P<', begins "
                     "with a '^', or ends with a '$'. This was likely an oversight "
-                    "when migrating to django.urls.path().".format(self.describe()),
+                    "when migrating to django.urls.path().",
                     id="2_0.W001",
                 )
             )
@@ -400,8 +396,7 @@ class LocalePrefixPattern:
         language_code = get_language() or settings.LANGUAGE_CODE
         if language_code == settings.LANGUAGE_CODE and not self.prefix_default_language:
             return ""
-        else:
-            return "%s/" % language_code
+        return "%s/" % language_code
 
     def match(self, path):
         language_prefix = self.language_prefix
@@ -413,7 +408,7 @@ class LocalePrefixPattern:
         return []
 
     def describe(self):
-        return "'{}'".format(self)
+        return f"'{self}'"
 
     def __str__(self):
         return self.language_prefix
@@ -441,13 +436,12 @@ class URLPattern:
         """
         if self.pattern.name is not None and ":" in self.pattern.name:
             warning = Warning(
-                "Your URL pattern {} has a name including a ':'. Remove the colon, to "
-                "avoid ambiguous namespace references.".format(self.pattern.describe()),
+                f"Your URL pattern {self.pattern.describe()} has a name including a ':'. Remove the colon, to "
+                "avoid ambiguous namespace references.",
                 id="urls.W003",
             )
             return [warning]
-        else:
-            return []
+        return []
 
     def _check_callback(self):
         from django.views import View
@@ -721,8 +715,7 @@ class URLResolver:
     def urlconf_module(self):
         if isinstance(self.urlconf_name, str):
             return import_module(self.urlconf_name)
-        else:
-            return self.urlconf_name
+        return self.urlconf_name
 
     @functools.cached_property
     def url_patterns(self):

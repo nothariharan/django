@@ -40,8 +40,7 @@ def flatpage(request, url):
             url += "/"
             f = get_object_or_404(FlatPage, url=url, sites=site_id)
             return HttpResponsePermanentRedirect("%s/" % request.path)
-        else:
-            raise
+        raise
     return render_flatpage(request, f)
 
 

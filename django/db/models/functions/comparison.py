@@ -28,7 +28,7 @@ class Cast(Func):
             format_string = "%H:%M:%f" if db_type == "time" else "%Y-%m-%d %H:%M:%f"
             params = (format_string, *params)
             return sql, params
-        elif db_type == "date":
+        if db_type == "date":
             template = "date(%(expressions)s)"
             return super().as_sql(
                 compiler, connection, template=template, **extra_context

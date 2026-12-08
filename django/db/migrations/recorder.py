@@ -91,10 +91,9 @@ class MigrationRecorder:
                 (migration.app, migration.name): migration
                 for migration in self.migration_qs
             }
-        else:
-            # If the django_migrations table doesn't exist, then no migrations
-            # are applied.
-            return {}
+        # If the django_migrations table doesn't exist, then no migrations
+        # are applied.
+        return {}
 
     def record_applied(self, app, name):
         """Record that a migration was applied."""

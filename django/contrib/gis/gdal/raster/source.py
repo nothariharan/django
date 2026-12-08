@@ -102,7 +102,7 @@ class GDALRaster(GDALRasterBase):
                 self._ptr = capi.open_ds(force_bytes(ds_input), self._write)
             except GDALException as err:
                 raise GDALException(
-                    'Could not open the datasource at "{}" ({}).'.format(ds_input, err)
+                    f'Could not open the datasource at "{ds_input}" ({err}).'
                 )
         elif isinstance(ds_input, bytes):
             # Create a new raster in write mode.
@@ -139,9 +139,7 @@ class GDALRaster(GDALRasterBase):
             # For out of memory drivers, check filename argument
             if driver.name != "MEM" and "name" not in ds_input:
                 raise GDALException(
-                    'Specify name for creation of raster with driver "{}".'.format(
-                        driver.name
-                    )
+                    f'Specify name for creation of raster with driver "{driver.name}".'
                 )
 
             # Check if width and height where specified
@@ -157,7 +155,7 @@ class GDALRaster(GDALRasterBase):
             # Create null terminated gdal options array.
             papsz_options = []
             for key, val in ds_input.get("papsz_options", {}).items():
-                option = "{}={}".format(key, val)
+                option = f"{key}={val}"
                 papsz_options.append(option.upper().encode())
             papsz_options.append(None)
 
@@ -214,7 +212,7 @@ class GDALRaster(GDALRasterBase):
             self._ptr = ds_input
         else:
             raise GDALException(
-                'Invalid data source input type: "{}".'.format(type(ds_input))
+                f'Invalid data source input type: "{type(ds_input)}".'
             )
 
     def __del__(self):

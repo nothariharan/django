@@ -386,8 +386,7 @@ class GEOSGeometryBase(GEOSBase):
         s = capi.geos_get_srid(self.ptr)
         if s == 0:
             return None
-        else:
-            return s
+        return s
 
     @srid.setter
     def srid(self, srid):
@@ -507,8 +506,7 @@ class GEOSGeometryBase(GEOSBase):
             # short-circuit where source & dest SRIDs match
             if clone:
                 return self.clone()
-            else:
-                return
+            return None
 
         if isinstance(ct, gdal.CoordTransform):
             # We don't care about SRID because CoordTransform presupposes
@@ -634,8 +632,7 @@ class GEOSGeometryBase(GEOSBase):
         """
         if preserve_topology:
             return self._topology(capi.geos_preservesimplify(self.ptr, tolerance))
-        else:
-            return self._topology(capi.geos_simplify(self.ptr, tolerance))
+        return self._topology(capi.geos_simplify(self.ptr, tolerance))
 
     def sym_difference(self, other):
         """

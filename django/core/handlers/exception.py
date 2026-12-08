@@ -48,17 +48,16 @@ def convert_exception_to_response(get_response):
             return response
 
         return inner
-    else:
 
-        @wraps(get_response)
-        def inner(request):
-            try:
-                response = get_response(request)
-            except Exception as exc:
-                response = response_for_exception(request, exc)
-            return response
+    @wraps(get_response)
+    def inner(request):
+        try:
+            response = get_response(request)
+        except Exception as exc:
+            response = response_for_exception(request, exc)
+        return response
 
-        return inner
+    return inner
 
 
 def response_for_exception(request, exc):

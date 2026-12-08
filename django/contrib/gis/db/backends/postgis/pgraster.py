@@ -39,7 +39,7 @@ def from_pgraster(data):
     Convert a PostGIS HEX String into a dictionary.
     """
     if data is None:
-        return
+        return None
 
     # Split raster header from data
     header, data = chunk(data, 122)

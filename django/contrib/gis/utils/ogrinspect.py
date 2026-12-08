@@ -165,10 +165,9 @@ def _ogrinspect(
     def process_kwarg(kwarg):
         if isinstance(kwarg, (list, tuple)):
             return [s.lower() for s in kwarg]
-        elif kwarg:
+        if kwarg:
             return [s.lower() for s in ogr_fields]
-        else:
-            return []
+        return []
 
     null_fields = process_kwarg(null)
     blank_fields = process_kwarg(blank)
@@ -183,8 +182,7 @@ def _ogrinspect(
             kwlist.append("blank=True")
         if kwlist:
             return ", " + ", ".join(kwlist)
-        else:
-            return ""
+        return ""
 
     # For those wishing to disable the imports.
     if imports:

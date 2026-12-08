@@ -21,7 +21,6 @@ class CreateError(Exception):
     docstring for SessionBase.save() for details).
     """
 
-    pass
 
 
 class UpdateError(Exception):
@@ -29,7 +28,6 @@ class UpdateError(Exception):
     Occurs if Django tries to update a session that was deleted.
     """
 
-    pass
 
 
 class SessionBase:
@@ -92,17 +90,15 @@ class SessionBase:
     def setdefault(self, key, value):
         if key in self._session:
             return self._session[key]
-        else:
-            self[key] = value
-            return value
+        self[key] = value
+        return value
 
     async def asetdefault(self, key, value):
         session = await self._aget_session()
         if key in session:
             return session[key]
-        else:
-            await self.aset(key, value)
-            return value
+        await self.aset(key, value)
+        return value
 
     def set_test_cookie(self):
         self[self.TEST_COOKIE_NAME] = self.TEST_COOKIE_VALUE
@@ -334,7 +330,7 @@ class SessionBase:
 
         if isinstance(expiry, datetime):
             return expiry
-        elif isinstance(expiry, str):
+        if isinstance(expiry, str):
             return datetime.fromisoformat(expiry)
         expiry = expiry or self.get_session_cookie_age()
         return modification + timedelta(seconds=expiry)
@@ -351,7 +347,7 @@ class SessionBase:
 
         if isinstance(expiry, datetime):
             return expiry
-        elif isinstance(expiry, str):
+        if isinstance(expiry, str):
             return datetime.fromisoformat(expiry)
         expiry = expiry or self.get_session_cookie_age()
         return modification + timedelta(seconds=expiry)

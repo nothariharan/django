@@ -476,9 +476,9 @@ class JSONIn(ProcessJSONLHSMixin, lookups.In):
                 sql = "JSON_UNQUOTE(%s)" % sql
                 return sql, params
             return self._process_as_mysql(sql, params, connection)
-        elif connection.vendor == "oracle":
+        if connection.vendor == "oracle":
             return self._process_as_oracle(sql, params, connection)
-        elif connection.vendor == "sqlite":
+        if connection.vendor == "sqlite":
             return self._process_as_sqlite(sql, params, connection)
         return sql, params
 
@@ -589,10 +589,9 @@ class KeyTextTransform(KeyTransform):
         ):
             sql, params = super().as_mysql(compiler, connection)
             return "JSON_UNQUOTE(%s)" % sql, params
-        else:
-            lhs, params, key_transforms = self.preprocess_lhs(compiler, connection)
-            json_path = connection.ops.compile_json_path(key_transforms)
-            return "(%s ->> %%s)" % lhs, (*params, json_path)
+        lhs, params, key_transforms = self.preprocess_lhs(compiler, connection)
+        json_path = connection.ops.compile_json_path(key_transforms)
+        return "(%s ->> %%s)" % lhs, (*params, json_path)
 
     @classmethod
     def from_lookup(cls, lookup):

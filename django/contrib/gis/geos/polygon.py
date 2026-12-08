@@ -95,8 +95,7 @@ class Polygon(GEOSGeometry):
     def _clone(self, g):
         if isinstance(g, GEOM_PTR):
             return capi.geom_clone(g)
-        else:
-            return capi.geom_clone(g.ptr)
+        return capi.geom_clone(g.ptr)
 
     def _construct_ring(
         self,
@@ -138,9 +137,8 @@ class Polygon(GEOSGeometry):
         """
         if index == 0:
             return capi.get_extring(self.ptr)
-        else:
-            # Getting the interior ring, have to subtract 1 from the index.
-            return capi.get_intring(self.ptr, index - 1)
+        # Getting the interior ring, have to subtract 1 from the index.
+        return capi.get_intring(self.ptr, index - 1)
 
     def _get_single_external(self, index):
         return GEOSGeometry(

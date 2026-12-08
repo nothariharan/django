@@ -29,8 +29,7 @@ def csrf(request):
             # case of misconfiguration, we use a sentinel value
             # instead of returning an empty dict.
             return "NOTPROVIDED"
-        else:
-            return token
+        return token
 
     return {"csrf_token": SimpleLazyObject(_get_val)}
 

@@ -119,9 +119,8 @@ class GeometryField(forms.Field):
             # provided may be slightly different, the first time it is saved.
             # The comparison is done with a very low tolerance.
             return not initial.equals_exact(data, tolerance=0.000001)
-        else:
-            # Check for change of state of existence
-            return bool(initial) != bool(data)
+        # Check for change of state of existence
+        return bool(initial) != bool(data)
 
 
 class GeometryCollectionField(GeometryField):

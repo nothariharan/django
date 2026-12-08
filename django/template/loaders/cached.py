@@ -49,7 +49,7 @@ class Loader(BaseLoader):
         if cached:
             if isinstance(cached, type) and issubclass(cached, TemplateDoesNotExist):
                 raise cached(template_name)
-            elif isinstance(cached, TemplateDoesNotExist):
+            if isinstance(cached, TemplateDoesNotExist):
                 raise copy_exception(cached)
             return cached
 

@@ -26,7 +26,6 @@ class UploadFileException(Exception):
     Any error having to do with uploading files.
     """
 
-    pass
 
 
 class StopUpload(UploadFileException):
@@ -45,8 +44,7 @@ class StopUpload(UploadFileException):
     def __str__(self):
         if self.connection_reset:
             return "StopUpload: Halt current upload."
-        else:
-            return "StopUpload: Consume request data, then halt."
+        return "StopUpload: Consume request data, then halt."
 
 
 class SkipFile(UploadFileException):
@@ -55,7 +53,6 @@ class SkipFile(UploadFileException):
     file.
     """
 
-    pass
 
 
 class StopFutureHandlers(UploadFileException):
@@ -64,7 +61,6 @@ class StopFutureHandlers(UploadFileException):
     run should raise this exception instead of returning None.
     """
 
-    pass
 
 
 class FileUploadHandler:
@@ -100,7 +96,6 @@ class FileUploadHandler:
             :boundary: The boundary from the Content-Type header. Be sure to
                 prepend two '--'.
         """
-        pass
 
     def new_file(
         self,
@@ -149,14 +144,12 @@ class FileUploadHandler:
         Signal that the upload is complete. Subclasses should perform cleanup
         that is necessary for this handler.
         """
-        pass
 
     def upload_interrupted(self):
         """
         Signal that the upload was interrupted. Subclasses should perform
         cleanup that is necessary for this handler.
         """
-        pass
 
 
 class TemporaryFileUploadHandler(FileUploadHandler):
@@ -238,7 +231,7 @@ class MemoryFileUploadHandler(FileUploadHandler):
     def file_complete(self, file_size):
         """Return a file object if this handler is activated."""
         if not self.activated:
-            return
+            return None
 
         self.file.seek(0)
         return InMemoryUploadedFile(

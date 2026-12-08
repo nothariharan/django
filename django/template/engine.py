@@ -161,10 +161,9 @@ class Engine:
         if isinstance(loader, str):
             loader_class = import_string(loader)
             return loader_class(self, *args)
-        else:
-            raise ImproperlyConfigured(
-                "Invalid value in template loaders configuration: %r" % loader
-            )
+        raise ImproperlyConfigured(
+            "Invalid value in template loaders configuration: %r" % loader
+        )
 
     def find_template(self, name, dirs=None, skip=None):
         tried = []
@@ -227,8 +226,7 @@ class Engine:
         # unintended. Preserve this ability but don't rewrap `context`.
         if isinstance(context, Context):
             return t.render(context)
-        else:
-            return t.render(Context(context, autoescape=self.autoescape))
+        return t.render(Context(context, autoescape=self.autoescape))
 
     def select_template(self, template_name_list):
         """

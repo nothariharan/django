@@ -70,15 +70,14 @@ class Command(BaseCommand):
                         "Required field '%s' specifies a many-to-many "
                         "relation through model, which is not supported." % field_name
                     )
-                else:
-                    parser.add_argument(
-                        "--%s" % field_name,
-                        action="append",
-                        help=(
-                            "Specifies the %s for the superuser. Can be used "
-                            "multiple times." % field_name,
-                        ),
-                    )
+                parser.add_argument(
+                    "--%s" % field_name,
+                    action="append",
+                    help=(
+                        "Specifies the %s for the superuser. Can be used "
+                        "multiple times." % field_name,
+                    ),
+                )
             else:
                 parser.add_argument(
                     "--%s" % field_name,
@@ -210,12 +209,11 @@ class Command(BaseCommand):
                         "You must use --%s with --noinput."
                         % self.UserModel.USERNAME_FIELD
                     )
-                else:
-                    error_msg = self._validate_username(
-                        username, verbose_field_name, database
-                    )
-                    if error_msg:
-                        raise CommandError(error_msg)
+                error_msg = self._validate_username(
+                    username, verbose_field_name, database
+                )
+                if error_msg:
+                    raise CommandError(error_msg)
 
                 user_data[self.UserModel.USERNAME_FIELD] = username
                 for field_name in self.UserModel.REQUIRED_FIELDS:

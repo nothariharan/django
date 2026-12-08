@@ -182,7 +182,7 @@ class EnumSerializer(BaseSerializer):
 class FloatSerializer(BaseSimpleSerializer):
     def serialize(self):
         if math.isnan(self.value) or math.isinf(self.value):
-            return 'float("{}")'.format(self.value), set()
+            return f'float("{self.value}")', set()
         return super().serialize()
 
 
@@ -267,8 +267,7 @@ class ModelManagerSerializer(DeconstructibleSerializer):
         if as_manager:
             name, imports = self._serialize_path(qs_path)
             return "%s.as_manager()" % name, imports
-        else:
-            return self.serialize_deconstructed(manager_path, args, kwargs)
+        return self.serialize_deconstructed(manager_path, args, kwargs)
 
 
 class OperationSerializer(BaseSerializer):
@@ -349,8 +348,7 @@ class TypeSerializer(BaseSerializer):
             module = self.value.__module__
             if module == builtins.__name__:
                 return self.value.__name__, set()
-            else:
-                return qualname(self.value), {"import %s" % module}
+            return qualname(self.value), {"import %s" % module}
 
 
 class UUIDSerializer(BaseSerializer):

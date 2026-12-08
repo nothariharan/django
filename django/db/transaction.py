@@ -17,7 +17,6 @@ from django.utils.warnings import django_file_prefixes
 class TransactionManagementError(ProgrammingError):
     """Transaction management is used improperly."""
 
-    pass
 
 
 def get_connection(using=None):
@@ -333,8 +332,7 @@ def atomic(using=None, savepoint=True, durable=False):
     if callable(using):
         return Atomic(DEFAULT_DB_ALIAS, savepoint, durable)(using)
     # Decorator: @atomic(...) or context manager: with atomic(...): ...
-    else:
-        return Atomic(using, savepoint, durable)
+    return Atomic(using, savepoint, durable)
 
 
 def _non_atomic_requests(view, using):
@@ -362,7 +360,6 @@ def _non_atomic_requests(view, using):
 def non_atomic_requests(using=None):
     if callable(using):
         return _non_atomic_requests(using, DEFAULT_DB_ALIAS)
-    else:
-        if using is None:
-            using = DEFAULT_DB_ALIAS
-        return lambda view: _non_atomic_requests(view, using)
+    if using is None:
+        using = DEFAULT_DB_ALIAS
+    return lambda view: _non_atomic_requests(view, using)

@@ -166,8 +166,7 @@ class OracleOperations(BaseSpatialOperations, DatabaseOperations):
             xmin, ymin = ll
             xmax, ymax = ur
             return (xmin, ymin, xmax, ymax)
-        else:
-            return None
+        return None
 
     def geo_db_type(self, f):
         """

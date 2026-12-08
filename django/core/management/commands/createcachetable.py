@@ -115,17 +115,16 @@ class Command(BaseCommand):
 
         with transaction.atomic(
             using=database, savepoint=connection.features.can_rollback_ddl
-        ):
-            with connection.cursor() as curs:
-                try:
-                    curs.execute(full_statement)
-                except DatabaseError as e:
-                    raise CommandError(
-                        "Cache table '%s' could not be created.\nThe error was: %s."
-                        % (tablename, e)
-                    )
-                for statement in index_output:
-                    curs.execute(statement)
+        ), connection.cursor() as curs:
+            try:
+                curs.execute(full_statement)
+            except DatabaseError as e:
+                raise CommandError(
+                    "Cache table '%s' could not be created.\nThe error was: %s."
+                    % (tablename, e)
+                )
+            for statement in index_output:
+                curs.execute(statement)
 
         if self.verbosity > 1:
             self.stdout.write("Cache table '%s' created." % tablename)
