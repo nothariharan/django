@@ -27,7 +27,7 @@ ETAG_MATCH = _lazy_re_compile(
 )
 
 MAX_HEADER_LENGTH = 10_000
-MONTHS = "jan feb mar apr may jun jul aug sep oct nov dec".split()
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
 __D = r"(?P<day>[0-9]{2})"
 __D2 = r"(?P<day>[ 0-9][0-9])"
 __M = r"(?P<mon>\w{3})"
@@ -60,7 +60,7 @@ def urlencode(query, doseq=False):
                 "Cannot encode None for key '%s' in a query string. Did you "
                 "mean to pass an empty string or omit the value?" % key
             )
-        elif not doseq or isinstance(value, (str, bytes)):
+        if not doseq or isinstance(value, (str, bytes)):
             query_val = value
         else:
             try:
@@ -78,7 +78,7 @@ def urlencode(query, doseq=False):
                             "string. Did you mean to pass an empty string or "
                             "omit the value?" % key
                         )
-                    elif not isinstance(item, bytes):
+                    if not isinstance(item, bytes):
                         item = str(item)
                     query_val.append(item)
         query_params.append((key, query_val))
@@ -236,10 +236,9 @@ def parse_etags(etag_str):
     """
     if etag_str.strip() == "*":
         return ["*"]
-    else:
-        # Parse each ETag individually, and return any that are valid.
-        etag_matches = (ETAG_MATCH.match(etag) for etag in split_header_value(etag_str))
-        return [match[1] for match in etag_matches if match]
+    # Parse each ETag individually, and return any that are valid.
+    etag_matches = (ETAG_MATCH.match(etag) for etag in split_header_value(etag_str))
+    return [match[1] for match in etag_matches if match]
 
 
 def quote_etag(etag_str):
@@ -249,8 +248,7 @@ def quote_etag(etag_str):
     """
     if ETAG_MATCH.match(etag_str):
         return etag_str
-    else:
-        return '"%s"' % etag_str
+    return '"%s"' % etag_str
 
 
 def is_same_domain(host, pattern):
@@ -306,7 +304,7 @@ def url_has_allowed_host_and_scheme(url, allowed_hosts, require_https=False):
 def _url_has_allowed_host_and_scheme(url, allowed_hosts, require_https=False):
     # Chrome considers any URL with more than two slashes to be absolute, but
     # urlsplit is not so flexible. Treat any url with three slashes as unsafe.
-    if url.startswith("///") or len(url) > MAX_URL_LENGTH:
+    if url.startswith("////") or len(url) > MAX_URL_LENGTH:
         # urlsplit does not perform validation of inputs. Unicode normalization
         # is very slow on Windows and can be a DoS attack vector.
         # https://docs.python.org/3/library/urllib.parse.html#url-parsing-security
@@ -410,9 +408,8 @@ def content_disposition_header(as_attachment, filename):
                 filename.replace("\\", "\\\\").replace('"', r"\"")
             )
         else:
-            file_expr = "filename*=utf-8''{}".format(quote(filename))
+            file_expr = f"filename*=utf-8''{quote(filename)}"
         return f"{disposition}; {file_expr}"
-    elif as_attachment:
+    if as_attachment:
         return "attachment"
-    else:
-        return None
+    return None
