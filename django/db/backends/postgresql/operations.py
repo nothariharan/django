@@ -89,9 +89,9 @@ class DatabaseOperations(BaseDatabaseOperations):
         if lookup_type == "week_day":
             # For consistency across backends, we return Sunday=1, Saturday=7.
             return f"EXTRACT(DOW FROM {sql}) + 1", params
-        elif lookup_type == "iso_week_day":
+        if lookup_type == "iso_week_day":
             return f"EXTRACT(ISODOW FROM {sql})", params
-        elif lookup_type == "iso_year":
+        if lookup_type == "iso_year":
             return f"EXTRACT(ISOYEAR FROM {sql})", params
 
         lookup_type = lookup_type.upper()
@@ -235,8 +235,7 @@ class DatabaseOperations(BaseDatabaseOperations):
     def tablespace_sql(self, tablespace, inline=False):
         if inline:
             return "USING INDEX TABLESPACE %s" % self.quote_name(tablespace)
-        else:
-            return "TABLESPACE %s" % self.quote_name(tablespace)
+        return "TABLESPACE %s" % self.quote_name(tablespace)
 
     def sequence_reset_sql(self, style, model_list):
         from django.db import models
@@ -292,8 +291,7 @@ class DatabaseOperations(BaseDatabaseOperations):
         if fields:
             params = [param for param_list in params for param in param_list]
             return (["DISTINCT ON (%s)" % ", ".join(fields)], params)
-        else:
-            return ["DISTINCT"], []
+        return ["DISTINCT"], []
 
     if is_psycopg3:
 

@@ -86,26 +86,25 @@ class ModelFormMixin(FormMixin, SingleObjectMixin):
             )
         if self.form_class:
             return self.form_class
+        if self.model is not None:
+            # If a model has been explicitly provided, use it
+            model = self.model
+        elif getattr(self, "object", None) is not None:
+            # If this view is operating on a single object, use
+            # the class of that object
+            model = self.object.__class__
         else:
-            if self.model is not None:
-                # If a model has been explicitly provided, use it
-                model = self.model
-            elif getattr(self, "object", None) is not None:
-                # If this view is operating on a single object, use
-                # the class of that object
-                model = self.object.__class__
-            else:
-                # Try to get a queryset and extract the model class
-                # from that
-                model = self.get_queryset().model
+            # Try to get a queryset and extract the model class
+            # from that
+            model = self.get_queryset().model
 
-            if self.fields is None:
-                raise ImproperlyConfigured(
-                    "Using ModelFormMixin (base class of %s) without "
-                    "the 'fields' attribute is prohibited." % self.__class__.__name__
-                )
+        if self.fields is None:
+            raise ImproperlyConfigured(
+                "Using ModelFormMixin (base class of %s) without "
+                "the 'fields' attribute is prohibited." % self.__class__.__name__
+            )
 
-            return model_forms.modelform_factory(model, fields=self.fields)
+        return model_forms.modelform_factory(model, fields=self.fields)
 
     def get_form_kwargs(self):
         """Return the keyword arguments for instantiating the form."""
@@ -149,8 +148,7 @@ class ProcessFormView(View):
         form = self.get_form()
         if form.is_valid():
             return self.form_valid(form)
-        else:
-            return self.form_invalid(form)
+        return self.form_invalid(form)
 
     # PUT is a valid HTTP verb for creating (with a known URL) or editing an
     # object, note that browsers only support POST for now.
@@ -234,8 +232,7 @@ class DeletionMixin:
     def get_success_url(self):
         if self.success_url:
             return self.success_url.format(**self.object.__dict__)
-        else:
-            raise ImproperlyConfigured("No URL to redirect to. Provide a success_url.")
+        raise ImproperlyConfigured("No URL to redirect to. Provide a success_url.")
 
 
 class BaseDeleteView(DeletionMixin, FormMixin, BaseDetailView):
@@ -256,8 +253,7 @@ class BaseDeleteView(DeletionMixin, FormMixin, BaseDetailView):
         form = self.get_form()
         if form.is_valid():
             return self.form_valid(form)
-        else:
-            return self.form_invalid(form)
+        return self.form_invalid(form)
 
     def form_valid(self, form):
         success_url = self.get_success_url()

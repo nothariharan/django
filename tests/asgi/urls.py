@@ -43,8 +43,7 @@ def sync_waiter(request):
 def post_echo(request):
     if request.GET.get("echo"):
         return HttpResponse(request.body)
-    else:
-        return HttpResponse(status=204)
+    return HttpResponse(status=204)
 
 
 sync_waiter.active_threads = set()

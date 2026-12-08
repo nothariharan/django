@@ -257,7 +257,7 @@ class VersionTupleTests(SimpleTestCase):
     def test_reflected_comparison_deprecated(self):
         msg = "Comparing django.VERSION with three or more components is deprecated."
         with self.assertWarnsMessage(RemovedInDjango2028Warning, msg):
-            self.assertIs((6, 2, 1, "final", 0) == self.version, True)
+            self.assertIs(self.version == (6, 2, 1, "final", 0), True)
 
     # RemovedInDjango2028Warning.
     def test_comparison_with_fewer_components_not_deprecated(self):

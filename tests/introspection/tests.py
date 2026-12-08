@@ -420,7 +420,7 @@ class IntrospectionTests(TransactionTestCase):
         for name, details in constraints.items():
             if name in custom_constraints:
                 continue
-            elif details["columns"] == ["up_votes"] and details["check"]:
+            if details["columns"] == ["up_votes"] and details["check"]:
                 assertDetails(details, ["up_votes"], check=True)
                 field_constraints.add(name)
             elif details["columns"] == ["voting_number"] and details["check"]:

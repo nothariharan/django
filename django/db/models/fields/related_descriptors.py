@@ -274,8 +274,7 @@ class ForwardManyToOneDescriptor:
             raise self.RelatedObjectDoesNotExist(
                 "%s has no %s." % (self.field.model.__name__, self.field.name)
             )
-        else:
-            return rel_obj
+        return rel_obj
 
     def fetch_one(self, instance):
         rel_obj = self.get_object(instance)
@@ -315,7 +314,7 @@ class ForwardManyToOneDescriptor:
                     self.field.remote_field.model._meta.object_name,
                 )
             )
-        elif value is not None:
+        if value is not None:
             if instance._state.db is None:
                 instance._state.db = router.db_for_write(
                     instance.__class__, instance=value
@@ -546,8 +545,7 @@ class ReverseOneToOneDescriptor:
                 "%s has no %s."
                 % (instance.__class__.__name__, self.related.accessor_name)
             )
-        else:
-            return rel_obj
+        return rel_obj
 
     @property
     def field(self):
@@ -1204,9 +1202,8 @@ def create_forward_many_to_many_manager(superclass, rel, reverse):
         def get_queryset(self):
             if (cache := self.get_prefetch_cache()) is not None:
                 return cache
-            else:
-                queryset = super().get_queryset()
-                return self._apply_rel_filters(queryset)
+            queryset = super().get_queryset()
+            return self._apply_rel_filters(queryset)
 
         def get_prefetch_querysets(self, instances, querysets=None):
             _cloning_disabled = False
@@ -1294,8 +1291,7 @@ def create_forward_many_to_many_manager(superclass, rel, reverse):
                 and (constrained_target := self.constrained_target) is not None
             ):
                 return constrained_target.exists()
-            else:
-                return super().exists()
+            return super().exists()
 
         def count(self):
             if (
@@ -1304,8 +1300,7 @@ def create_forward_many_to_many_manager(superclass, rel, reverse):
                 and (constrained_target := self.constrained_target) is not None
             ):
                 return constrained_target.count()
-            else:
-                return super().count()
+            return super().count()
 
         def _add_base(self, *objs, through_defaults=None, using=None, raw=False):
             db = using or router.db_for_write(self.through, instance=self.instance)

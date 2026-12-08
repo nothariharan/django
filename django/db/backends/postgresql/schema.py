@@ -110,7 +110,7 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
                     suffix="_like",
                     opclasses=["varchar_pattern_ops"],
                 )
-            elif db_type.startswith("text"):
+            if db_type.startswith("text"):
                 return self._create_index_sql(
                     model,
                     fields=[field],
@@ -202,7 +202,7 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
                     ),
                 ],
             )
-        elif old_is_auto and not new_is_auto:
+        if old_is_auto and not new_is_auto:
             # Drop IDENTITY if exists (pre-Django 4.1 serial columns don't have
             # it).
             self.execute(
@@ -230,7 +230,7 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
                     )
                 ]
             return fragment, other_actions
-        elif new_is_auto and old_is_auto and old_internal_type != new_internal_type:
+        if new_is_auto and old_is_auto and old_internal_type != new_internal_type:
             fragment, _ = super()._alter_column_type_sql(
                 model, old_field, new_field, new_type, old_collation, new_collation
             )
@@ -255,10 +255,9 @@ class DatabaseSchemaEditor(BaseDatabaseSchemaEditor):
                     ),
                 ]
             return fragment, other_actions
-        else:
-            return super()._alter_column_type_sql(
-                model, old_field, new_field, new_type, old_collation, new_collation
-            )
+        return super()._alter_column_type_sql(
+            model, old_field, new_field, new_type, old_collation, new_collation
+        )
 
     def _alter_field(
         self,

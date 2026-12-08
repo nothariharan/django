@@ -29,7 +29,7 @@ class EmailBackend(BaseEmailBackend):
     def send_messages(self, email_messages):
         """Write all messages to the stream in a thread-safe way."""
         if not email_messages:
-            return
+            return None
         msg_count = 0
         with self._lock:
             try:

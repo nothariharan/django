@@ -243,7 +243,6 @@ class UserAttributeSimilarityValidatorTest(TestCase):
     @isolate_apps("auth_tests")
     def test_validate_property(self):
         class TestUser(models.Model):
-            pass
 
             @property
             def username(self):

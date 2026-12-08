@@ -471,7 +471,7 @@ class WatchmanReloader(BaseReloader):
                     "Unable to watch root dir %s as neither it or its parent exist.",
                     root,
                 )
-                return
+                return None
             root = root.parent
         result = self.client.query("watch-project", str(root.absolute()))
         if "warning" in result:

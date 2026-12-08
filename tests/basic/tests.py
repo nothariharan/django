@@ -866,9 +866,8 @@ class SelectOnSaveTests(TestCase):
         Article.objects.all().delete()
         with self.assertRaisesMessage(
             DatabaseError, "Forced update did not affect any rows."
-        ):
-            with self.assertNumQueries(1):
-                asos.save(force_update=True)
+        ), self.assertNumQueries(1):
+            asos.save(force_update=True)
 
     def test_select_on_save_lying_update(self):
         """

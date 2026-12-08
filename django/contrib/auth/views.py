@@ -100,8 +100,7 @@ class LoginView(RedirectURLMixin, FormView):
         """Return the default redirect URL."""
         if self.next_page:
             return resolve_url(self.next_page)
-        else:
-            return resolve_url(settings.LOGIN_REDIRECT_URL)
+        return resolve_url(settings.LOGIN_REDIRECT_URL)
 
     def get_form_class(self):
         return self.authentication_form or self.form_class
@@ -153,10 +152,9 @@ class LogoutView(RedirectURLMixin, TemplateView):
         """Return the default redirect URL."""
         if self.next_page:
             return resolve_url(self.next_page)
-        elif settings.LOGOUT_REDIRECT_URL:
+        if settings.LOGOUT_REDIRECT_URL:
             return resolve_url(settings.LOGOUT_REDIRECT_URL)
-        else:
-            return self.request.path
+        return self.request.path
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

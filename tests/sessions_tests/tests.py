@@ -1156,11 +1156,8 @@ class SessionMiddlewareTests(TestCase):
         #  "Set-Cookie: sessionid=; expires=Thu, 01 Jan 1970 00:00:00 GMT; "
         #  "Max-Age=0; Path=/"
         self.assertEqual(
-            'Set-Cookie: {}=""; expires=Thu, 01 Jan 1970 00:00:00 GMT; '
-            "Max-Age=0; Path=/; SameSite={}".format(
-                settings.SESSION_COOKIE_NAME,
-                settings.SESSION_COOKIE_SAMESITE,
-            ),
+            f'Set-Cookie: {settings.SESSION_COOKIE_NAME}=""; expires=Thu, 01 Jan 1970 00:00:00 GMT; '
+            f"Max-Age=0; Path=/; SameSite={settings.SESSION_COOKIE_SAMESITE}",
             str(response.cookies[settings.SESSION_COOKIE_NAME]),
         )
         # SessionMiddleware sets 'Vary: Cookie' to prevent the 'Set-Cookie'
@@ -1190,11 +1187,8 @@ class SessionMiddlewareTests(TestCase):
         #              expires=Thu, 01 Jan 1970 00:00:00 GMT; Max-Age=0;
         #              Path=/example/
         self.assertEqual(
-            'Set-Cookie: {}=""; Domain=.example.local; expires=Thu, '
-            "01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/example/; SameSite={}".format(
-                settings.SESSION_COOKIE_NAME,
-                settings.SESSION_COOKIE_SAMESITE,
-            ),
+            f'Set-Cookie: {settings.SESSION_COOKIE_NAME}=""; Domain=.example.local; expires=Thu, '
+            f"01 Jan 1970 00:00:00 GMT; Max-Age=0; Path=/example/; SameSite={settings.SESSION_COOKIE_SAMESITE}",
             str(response.cookies[settings.SESSION_COOKIE_NAME]),
         )
         self.assertEqual(response.headers["Vary"], "Cookie")
@@ -1291,7 +1285,6 @@ class CookieSessionTests(SessionTestsMixin, SimpleTestCase):
         This test tested exists() in the other session backends, but that
         doesn't make sense for us.
         """
-        pass
 
     async def test_save_async(self):
         pass
@@ -1303,7 +1296,6 @@ class CookieSessionTests(SessionTestsMixin, SimpleTestCase):
         signed cookies (other than letting them expire naturally) so
         testing for this behavior is meaningless.
         """
-        pass
 
     async def test_cycle_async(self):
         pass

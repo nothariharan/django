@@ -22,9 +22,8 @@ class MockDateTime(datetime.datetime):
     def now(cls, tz=None):
         if tz is None or tz.utcoffset(now) is None:
             return now
-        else:
-            # equals now.replace(tzinfo=utc)
-            return now.replace(tzinfo=tz) + tz.utcoffset(now)
+        # equals now.replace(tzinfo=utc)
+        return now.replace(tzinfo=tz) + tz.utcoffset(now)
 
 
 @modify_settings(INSTALLED_APPS={"append": "django.contrib.humanize"})
@@ -604,8 +603,7 @@ class HumanizeTests(SimpleTestCase):
             def now(cls, tz=None):
                 if tz is None or tz.utcoffset(documented_now) is None:
                     return documented_now
-                else:
-                    return documented_now.replace(tzinfo=tz) + tz.utcoffset(now)
+                return documented_now.replace(tzinfo=tz) + tz.utcoffset(now)
 
         orig_humanize_datetime = humanize.datetime
         humanize.datetime = DocumentedMockDateTime

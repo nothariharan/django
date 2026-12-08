@@ -482,8 +482,7 @@ class Command(BaseCommand):
         m = re.search(r"(\d+)\.(\d+)\.?(\d+)?", out)
         if m:
             return tuple(int(d) for d in m.groups() if d is not None)
-        else:
-            raise CommandError("Unable to get gettext version. Is it installed?")
+        raise CommandError("Unable to get gettext version. Is it installed?")
 
     @cached_property
     def settings_available(self):
@@ -514,7 +513,7 @@ class Command(BaseCommand):
                     raise CommandError(
                         "errors happened while running msguniq\n%s" % errors
                     )
-                elif self.verbosity > 0:
+                if self.verbosity > 0:
                     self.stdout.write(errors)
             msgs = normalize_eols(msgs)
             with open(potfile, "w", encoding="utf-8") as fp:
@@ -684,7 +683,7 @@ class Command(BaseCommand):
                     "errors happened while running xgettext on %s\n%s"
                     % ("\n".join(input_files), errors)
                 )
-            elif self.verbosity > 0:
+            if self.verbosity > 0:
                 # Print warnings
                 self.stdout.write(errors)
 
@@ -725,7 +724,7 @@ class Command(BaseCommand):
                     raise CommandError(
                         "errors happened while running msgmerge\n%s" % errors
                     )
-                elif self.verbosity > 0:
+                if self.verbosity > 0:
                     self.stdout.write(errors)
             msgs = Path(pofile).read_text(encoding="utf-8")
         else:
@@ -748,7 +747,7 @@ class Command(BaseCommand):
                     raise CommandError(
                         "errors happened while running msgattrib\n%s" % errors
                     )
-                elif self.verbosity > 0:
+                if self.verbosity > 0:
                     self.stdout.write(errors)
 
     def copy_plural_forms(self, msgs, locale):

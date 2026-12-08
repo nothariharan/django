@@ -461,7 +461,7 @@ class TestUtilsText(SimpleTestCase):
         self.assertEqual("django/test", format_lazy("{}/{}", "django", lazystr("test")))
         self.assertEqual("django/test", format_lazy("{0}/{1}", *("django", "test")))
         self.assertEqual(
-            "django/test", format_lazy("{a}/{b}", **{"a": "django", "b": "test"})
+            "django/test", format_lazy("{a}/{b}", a="django", b="test")
         )
         self.assertEqual(
             "django/test", format_lazy("{a[0]}/{a[1]}", a=("django", "test"))

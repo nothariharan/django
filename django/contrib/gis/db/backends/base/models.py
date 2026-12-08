@@ -93,10 +93,9 @@ class SpatialRefSysMixin:
         "Return a tuple of the units and the name."
         if self.projected or self.local:
             return (self.linear_units, self.linear_name)
-        elif self.geographic:
+        if self.geographic:
             return (self.angular_units, self.angular_name)
-        else:
-            return (None, None)
+        return (None, None)
 
     @classmethod
     def get_units(cls, wkt):
@@ -118,13 +117,12 @@ class SpatialRefSysMixin:
 
         if not string:
             return sphere_name, sphere_params
+        # `string` parameter used to place in format acceptable by PostGIS
+        if len(sphere_params) == 3:
+            radius, flattening = sphere_params[0], sphere_params[2]
         else:
-            # `string` parameter used to place in format acceptable by PostGIS
-            if len(sphere_params) == 3:
-                radius, flattening = sphere_params[0], sphere_params[2]
-            else:
-                radius, flattening = sphere_params
-            return 'SPHEROID["%s",%s,%s]' % (sphere_name, radius, flattening)
+            radius, flattening = sphere_params
+        return 'SPHEROID["%s",%s,%s]' % (sphere_name, radius, flattening)
 
     def __str__(self):
         """

@@ -191,7 +191,7 @@ class Command(BaseCommand):
         # exit
         if self.merge and not conflicts:
             self.log("No conflicts detected to merge.")
-            return
+            return None
 
         # If they want to merge and there is something to merge, then
         # divert into the merge code
@@ -232,7 +232,7 @@ class Command(BaseCommand):
                 migration_name=self.migration_name,
             )
             self.write_migration_files(changes)
-            return
+            return None
 
         # Detect changes
         changes = autodetector.changes(
@@ -306,7 +306,7 @@ class Command(BaseCommand):
 
                 for dependency in migration.dependencies:
                     if isinstance(dependency, SwappableTuple):
-                        if settings.AUTH_USER_MODEL == dependency.setting:
+                        if dependency.setting == settings.AUTH_USER_MODEL:
                             leaf_migration.dependencies.append(
                                 ("__setting__", "AUTH_USER_MODEL")
                             )

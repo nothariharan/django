@@ -42,8 +42,7 @@ class GetLanguageInfoListNode(Node):
         # with the language code as its first item
         if len(language[0]) > 1:
             return translation.get_language_info(language[0])
-        else:
-            return translation.get_language_info(str(language))
+        return translation.get_language_info(str(language))
 
     def render(self, context):
         langs = self.languages.resolve(context)
@@ -97,8 +96,7 @@ class TranslateNode(Node):
         if self.asvar:
             context[self.asvar] = value
             return ""
-        else:
-            return value
+        return value
 
 
 class BlockTranslateNode(Node):
@@ -200,8 +198,7 @@ class BlockTranslateNode(Node):
         if self.asvar:
             context[self.asvar] = SafeString(result)
             return ""
-        else:
-            return result
+        return result
 
 
 class LanguageNode(Node):
@@ -415,7 +412,7 @@ def do_translate(parser, token):
             raise TemplateSyntaxError(
                 "The '%s' option was specified more than once." % option,
             )
-        elif option == "noop":
+        if option == "noop":
             noop = True
         elif option == "context":
             try:

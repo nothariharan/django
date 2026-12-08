@@ -51,14 +51,12 @@ def patch_cache_control(response, **kwargs):
         t = s.split("=", 1)
         if len(t) > 1:
             return (t[0].strip().lower(), t[1])
-        else:
-            return (t[0].lower(), True)
+        return (t[0].lower(), True)
 
     def dictvalue(*t):
         if t[1] is True:
             return t[0]
-        else:
-            return "%s=%s" % (t[0], t[1])
+        return "%s=%s" % (t[0], t[1])
 
     cc = defaultdict(set)
     if response.get("Cache-Control"):
@@ -109,7 +107,7 @@ def get_max_age(response):
     or None if it wasn't found or wasn't an integer.
     """
     if not response.has_header("Cache-Control"):
-        return
+        return None
     cc = dict(
         _to_tuple(el) for el in split_header_value(response.headers["Cache-Control"])
     )
@@ -197,8 +195,7 @@ def get_conditional_response(request, etag=None, last_modified=None, response=No
     if if_none_match_etags and not _if_none_match_passes(etag, if_none_match_etags):
         if request.method in ("GET", "HEAD", "QUERY"):
             return _not_modified(request, response)
-        else:
-            return _precondition_failed(request)
+        return _precondition_failed(request)
 
     # Step 4: Test the If-Modified-Since precondition.
     if (
@@ -222,18 +219,17 @@ def _if_match_passes(target_etag, etags):
     if not target_etag:
         # If there isn't an ETag, then there can't be a match.
         return False
-    elif etags == ["*"]:
+    if etags == ["*"]:
         # The existence of an ETag means that there is "a current
         # representation for the target resource", even if the ETag is weak,
         # so there is a match to '*'.
         return True
-    elif target_etag.startswith("W/"):
+    if target_etag.startswith("W/"):
         # A weak ETag can never strongly match another ETag.
         return False
-    else:
-        # Since the ETag is strong, this will only return True if there's a
-        # strong match.
-        return target_etag in etags
+    # Since the ETag is strong, this will only return True if there's a
+    # strong match.
+    return target_etag in etags
 
 
 def _if_unmodified_since_passes(last_modified, if_unmodified_since):
@@ -251,16 +247,15 @@ def _if_none_match_passes(target_etag, etags):
     if not target_etag:
         # If there isn't an ETag, then there isn't a match.
         return True
-    elif etags == ["*"]:
+    if etags == ["*"]:
         # The existence of an ETag means that there is "a current
         # representation for the target resource", so there is a match to '*'.
         return False
-    else:
-        # The comparison should be weak, so look for a match after stripping
-        # off any weak indicators.
-        target_etag = target_etag.strip("W/")
-        etags = (etag.strip("W/") for etag in etags)
-        return target_etag not in etags
+    # The comparison should be weak, so look for a match after stripping
+    # off any weak indicators.
+    target_etag = target_etag.strip("W/")
+    etags = (etag.strip("W/") for etag in etags)
+    return target_etag not in etags
 
 
 def _if_modified_since_passes(last_modified, if_modified_since):
@@ -399,8 +394,7 @@ def get_cache_key(request, key_prefix=None, method="GET", cache=None):
     headerlist = cache.get(cache_key)
     if headerlist is not None:
         return _generate_cache_key(request, method, headerlist, key_prefix)
-    else:
-        return None
+    return None
 
 
 def learn_cache_key(request, response, cache_timeout=None, key_prefix=None, cache=None):
@@ -437,11 +431,10 @@ def learn_cache_key(request, response, cache_timeout=None, key_prefix=None, cach
         headerlist.sort()
         cache.set(cache_key, headerlist, cache_timeout)
         return _generate_cache_key(request, request.method, headerlist, key_prefix)
-    else:
-        # if there is no Vary header, we still need a cache key
-        # for the request.build_absolute_uri()
-        cache.set(cache_key, [], cache_timeout)
-        return _generate_cache_key(request, request.method, [], key_prefix)
+    # if there is no Vary header, we still need a cache key
+    # for the request.build_absolute_uri()
+    cache.set(cache_key, [], cache_timeout)
+    return _generate_cache_key(request, request.method, [], key_prefix)
 
 
 def _to_tuple(s):

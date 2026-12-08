@@ -465,9 +465,8 @@ class OperationTests(OperationTestBase):
         with connection.schema_editor() as editor:
             operation.database_forwards("test_crmo", editor, project_state, new_state)
         self.assertTableExists("test_crmo_pony")
-        with connection.cursor() as cursor:
-            with self.assertRaises(IntegrityError):
-                cursor.execute("INSERT INTO test_crmo_pony (id, pink) VALUES (1, 1)")
+        with connection.cursor() as cursor, self.assertRaises(IntegrityError):
+            cursor.execute("INSERT INTO test_crmo_pony (id, pink) VALUES (1, 1)")
 
         # Test reversal
         with connection.schema_editor() as editor:
@@ -2537,15 +2536,13 @@ class OperationTests(OperationTestBase):
             "weight",
         )
         self.assertColumnExists(pony_table, "weight")
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_forwards(app_label, editor, project_state, new_state)
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_forwards(app_label, editor, project_state, new_state)
         self.assertColumnExists(pony_table, "weight")
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_backwards(
-                    app_label, editor, new_state, project_state
-                )
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_backwards(
+                app_label, editor, new_state, project_state
+            )
         self.assertColumnExists(pony_table, "weight")
 
         rider_table = "%s_rider" % app_label
@@ -2564,13 +2561,11 @@ class OperationTests(OperationTestBase):
             "pony_id",
         )
         self.assertColumnExists(rider_table, "pony_id")
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_forwards(app_label, editor, project_state, new_state)
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_forwards(app_label, editor, project_state, new_state)
         self.assertColumnExists(rider_table, "pony_id")
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_forwards(app_label, editor, new_state, project_state)
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_forwards(app_label, editor, new_state, project_state)
         self.assertColumnExists(rider_table, "pony_id")
 
     def test_alter_field_python_level_on_delete_noop(self):
@@ -3525,11 +3520,10 @@ class OperationTests(OperationTestBase):
         # The unique constraint has been ported over.
         with connection.cursor() as cursor:
             cursor.execute("INSERT INTO test_rnflut_pony (blue, weight) VALUES (1, 1)")
-            with self.assertRaises(IntegrityError):
-                with atomic():
-                    cursor.execute(
-                        "INSERT INTO test_rnflut_pony (blue, weight) VALUES (1, 1)"
-                    )
+            with self.assertRaises(IntegrityError), atomic():
+                cursor.execute(
+                    "INSERT INTO test_rnflut_pony (blue, weight) VALUES (1, 1)"
+                )
             cursor.execute("DELETE FROM test_rnflut_pony")
         # Reversal.
         with connection.schema_editor() as editor:
@@ -3651,17 +3645,15 @@ class OperationTests(OperationTestBase):
         self.assertIn("renamed_field", new_state.models["test_rfwdbc", "pony"].fields)
         self.assertNotIn("field", new_state.models["test_rfwdbc", "pony"].fields)
         self.assertColumnExists("test_rfwdbc_pony", "db_field")
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_forwards(
-                    "test_rfwdbc", editor, project_state, new_state
-                )
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_forwards(
+                "test_rfwdbc", editor, project_state, new_state
+            )
         self.assertColumnExists("test_rfwdbc_pony", "db_field")
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_backwards(
-                    "test_rfwdbc", editor, new_state, project_state
-                )
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_backwards(
+                "test_rfwdbc", editor, new_state, project_state
+            )
         self.assertColumnExists("test_rfwdbc_pony", "db_field")
 
         new_state = project_state.clone()
@@ -3672,17 +3664,15 @@ class OperationTests(OperationTestBase):
         )
         self.assertNotIn("fk_field", new_state.models["test_rfwdbc", "pony"].fields)
         self.assertColumnExists("test_rfwdbc_pony", "db_fk_field")
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_forwards(
-                    "test_rfwdbc", editor, project_state, new_state
-                )
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_forwards(
+                "test_rfwdbc", editor, project_state, new_state
+            )
         self.assertColumnExists("test_rfwdbc_pony", "db_fk_field")
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_backwards(
-                    "test_rfwdbc", editor, new_state, project_state
-                )
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_backwards(
+                "test_rfwdbc", editor, new_state, project_state
+            )
         self.assertColumnExists("test_rfwdbc_pony", "db_fk_field")
 
     def test_rename_field_case(self):
@@ -3849,11 +3839,10 @@ class OperationTests(OperationTestBase):
                     "test_alunto", editor, project_state, new_state
                 )
             cursor.execute("INSERT INTO test_alunto_pony (pink, weight) VALUES (1, 1)")
-            with self.assertRaises(IntegrityError):
-                with atomic():
-                    cursor.execute(
-                        "INSERT INTO test_alunto_pony (pink, weight) VALUES (1, 1)"
-                    )
+            with self.assertRaises(IntegrityError), atomic():
+                cursor.execute(
+                    "INSERT INTO test_alunto_pony (pink, weight) VALUES (1, 1)"
+                )
             cursor.execute("DELETE FROM test_alunto_pony")
             # And test reversal
             with connection.schema_editor() as editor:

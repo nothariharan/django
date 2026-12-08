@@ -57,12 +57,12 @@ class MigrationQuestioner:
     def ask_not_null_addition(self, field_name, model_name):
         """Adding a NOT NULL field to a model."""
         # None means quit
-        return None
+        return
 
     def ask_not_null_alteration(self, field_name, model_name):
         """Changing a NULL field to NOT NULL."""
         # None means quit
-        return None
+        return
 
     def ask_rename(self, model_name, old_name, new_name, field_instance):
         """Was this field really renamed?"""
@@ -79,12 +79,12 @@ class MigrationQuestioner:
     def ask_auto_now_add_addition(self, field_name, model_name):
         """Adding an auto_now_add field to a model."""
         # None means quit
-        return None
+        return
 
     def ask_unique_callable_default_addition(self, field_name, model_name):
         """Adding a unique field with a callable default."""
         # None means continue.
-        return None
+        return
 
 
 class InteractiveMigrationQuestioner(MigrationQuestioner):
@@ -146,7 +146,7 @@ class InteractiveMigrationQuestioner(MigrationQuestioner):
         self.prompt_output.write("Type 'exit' to exit this prompt")
         while True:
             if default:
-                prompt = "[default: {}] >>> ".format(default)
+                prompt = f"[default: {default}] >>> "
             else:
                 prompt = ">>> "
             self.prompt_output.write(prompt, ending="")
@@ -214,7 +214,7 @@ class InteractiveMigrationQuestioner(MigrationQuestioner):
             )
             if choice == 2:
                 return NOT_PROVIDED
-            elif choice == 3:
+            if choice == 3:
                 sys.exit(3)
             else:
                 return self._ask_default()
@@ -291,7 +291,7 @@ class InteractiveMigrationQuestioner(MigrationQuestioner):
             )
             if choice == 2:
                 sys.exit(3)
-        return None
+        return
 
 
 class NonInteractiveMigrationQuestioner(MigrationQuestioner):

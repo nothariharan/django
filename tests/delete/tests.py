@@ -567,7 +567,7 @@ class DeletionTests(TestCase):
 
     def test_large_delete(self):
         TEST_SIZE = 2000
-        objs = [Avatar() for i in range(0, TEST_SIZE)]
+        objs = [Avatar() for i in range(TEST_SIZE)]
         Avatar.objects.bulk_create(objs)
         # Calculate the number of queries needed.
         batch_size = connection.ops.bulk_batch_size(["pk"], objs)
@@ -813,12 +813,12 @@ class FastDeleteTests(TestCase):
         self.assertFalse(Child.objects.exists())
 
     def test_fast_delete_large_batch(self):
-        User.objects.bulk_create(User() for i in range(0, 2000))
+        User.objects.bulk_create(User() for i in range(2000))
         # No problems here - we aren't going to cascade, so we will fast
         # delete the objects in a single query.
         self.assertNumQueries(1, User.objects.all().delete)
         a = Avatar.objects.create(desc="a")
-        User.objects.bulk_create(User(avatar=a) for i in range(0, 2000))
+        User.objects.bulk_create(User(avatar=a) for i in range(2000))
         # We don't hit parameter amount limits for a, so just one query for
         # that + fast delete of the related objs.
         self.assertNumQueries(2, a.delete)

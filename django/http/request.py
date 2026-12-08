@@ -48,7 +48,6 @@ class RawPostDataException(Exception):
     FILES, etc..
     """
 
-    pass
 
 
 class HttpRequest:
@@ -199,15 +198,14 @@ class HttpRequest:
         domain, port = split_domain_port(host)
         if domain and validate_host(domain, allowed_hosts):
             return host
+        msg = "Invalid HTTP_HOST header: %r." % host
+        if domain:
+            msg += " You may need to add %r to ALLOWED_HOSTS." % domain
         else:
-            msg = "Invalid HTTP_HOST header: %r." % host
-            if domain:
-                msg += " You may need to add %r to ALLOWED_HOSTS." % domain
-            else:
-                msg += (
-                    " The domain name provided is not valid according to RFC 1034/1035."
-                )
-            raise DisallowedHost(msg)
+            msg += (
+                " The domain name provided is not valid according to RFC 1034/1035."
+            )
+        raise DisallowedHost(msg)
 
     def get_port(self):
         """Return the port number for the request as a string."""
@@ -247,8 +245,7 @@ class HttpRequest:
         except KeyError:
             if default is not RAISE_ERROR:
                 return default
-            else:
-                raise
+            raise
         try:
             value = signing._unsign_cookie(
                 cookie_value, cookie_name=key, salt=salt, max_age=max_age
@@ -256,8 +253,7 @@ class HttpRequest:
         except signing.BadSignature:
             if default is not RAISE_ERROR:
                 return default
-            else:
-                raise
+            raise
         return value
 
     def build_absolute_uri(self, location=None):
@@ -301,7 +297,7 @@ class HttpRequest:
 
     @cached_property
     def _current_scheme_host(self):
-        return "{}://{}".format(self.scheme, self.get_host())
+        return f"{self.scheme}://{self.get_host()}"
 
     def _get_scheme(self):
         """
@@ -822,9 +818,9 @@ class MediaType:
         """
         if self.main_type == "*":
             return 0
-        elif self.sub_type == "*":
+        if self.sub_type == "*":
             return 1
-        elif not self.range_params:
+        if not self.range_params:
             return 2
         return 3
 
@@ -842,8 +838,7 @@ def bytes_to_text(s, encoding):
     """
     if isinstance(s, bytes):
         return str(s, encoding, "replace")
-    else:
-        return s
+    return s
 
 
 def split_domain_port(host):

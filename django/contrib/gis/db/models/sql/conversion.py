@@ -23,13 +23,13 @@ class AreaField(models.FloatField):
 
     def get_db_prep_value(self, value, connection, prepared=False):
         if value is None:
-            return
+            return None
         area_att = connection.ops.get_area_att_for_field(self.geo_field)
         return getattr(value, area_att) if area_att else value
 
     def from_db_value(self, value, expression, connection):
         if value is None:
-            return
+            return None
         # If the database returns a Decimal, convert it to a float as expected
         # by the Python geometric objects.
         if isinstance(value, Decimal):
@@ -66,7 +66,7 @@ class DistanceField(models.FloatField):
 
     def from_db_value(self, value, expression, connection):
         if value is None:
-            return
+            return None
         distance_att = connection.ops.get_distance_att_for_field(self.geo_field)
         return Distance(**{distance_att: value}) if distance_att else value
 

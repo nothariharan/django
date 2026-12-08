@@ -241,7 +241,7 @@ class TestRangeContainsLookup(PostgreSQLTestCase):
         for filter_arg in filter_args:
             with self.subTest(filter_arg=filter_arg):
                 self.assertCountEqual(
-                    RangesModel.objects.filter(**{"timestamps__contains": filter_arg}),
+                    RangesModel.objects.filter(timestamps__contains=filter_arg),
                     [self.obj, self.aware_obj],
                 )
 
@@ -256,7 +256,7 @@ class TestRangeContainsLookup(PostgreSQLTestCase):
         for filter_arg in filter_args:
             with self.subTest(filter_arg=filter_arg):
                 self.assertCountEqual(
-                    RangesModel.objects.filter(**{"dates__contains": filter_arg}),
+                    RangesModel.objects.filter(dates__contains=filter_arg),
                     [self.obj, self.aware_obj],
                 )
 

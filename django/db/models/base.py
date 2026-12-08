@@ -238,8 +238,7 @@ class ModelBase(type):
                             "Abstract base class containing model fields not "
                             "permitted for proxy model '%s'." % name
                         )
-                    else:
-                        continue
+                    continue
                 if base is None:
                     base = parent
                 elif parent._meta.concrete_model is not base._meta.concrete_model:
@@ -296,8 +295,7 @@ class ModelBase(type):
                                 base.__name__,
                             )
                         )
-                    else:
-                        inherited_attributes.add(field.name)
+                    inherited_attributes.add(field.name)
 
                 # Concrete classes...
                 base = base._meta.concrete_model
@@ -1463,7 +1461,6 @@ class Model(AltersData, metaclass=ModelBase):
         have a special-case association with the field defined by
         NON_FIELD_ERRORS.
         """
-        pass
 
     def validate_unique(self, exclude=None):
         """
@@ -1674,16 +1671,15 @@ class Model(AltersData, metaclass=ModelBase):
             )
 
         # unique_together
-        else:
-            field_labels = [
-                capfirst(opts.get_field(f).verbose_name) for f in unique_check
-            ]
-            params["field_labels"] = get_text_list(field_labels, _("and"))
-            return ValidationError(
-                message=_("%(model_name)s with this %(field_labels)s already exists."),
-                code="unique_together",
-                params=params,
-            )
+        field_labels = [
+            capfirst(opts.get_field(f).verbose_name) for f in unique_check
+        ]
+        params["field_labels"] = get_text_list(field_labels, _("and"))
+        return ValidationError(
+            message=_("%(model_name)s with this %(field_labels)s already exists."),
+            code="unique_together",
+            params=params,
+        )
 
     def get_constraints(self):
         constraints = [(self.__class__, self._meta.constraints)]
@@ -2019,8 +2015,7 @@ class Model(AltersData, metaclass=ModelBase):
                     id="models.E004",
                 )
             ]
-        else:
-            return []
+        return []
 
     @classmethod
     def _check_field_name_clashes(cls):
@@ -2189,7 +2184,7 @@ class Model(AltersData, metaclass=ModelBase):
                 )
             ]
 
-        elif any(
+        if any(
             not isinstance(fields, (tuple, list))
             for fields in cls._meta.unique_together
         ):
@@ -2201,11 +2196,10 @@ class Model(AltersData, metaclass=ModelBase):
                 )
             ]
 
-        else:
-            errors = []
-            for fields in cls._meta.unique_together:
-                errors.extend(cls._check_local_fields(fields, "unique_together"))
-            return errors
+        errors = []
+        for fields in cls._meta.unique_together:
+            errors.extend(cls._check_local_fields(fields, "unique_together"))
+        return errors
 
     @classmethod
     def _check_indexes(cls, databases):
@@ -2427,13 +2421,9 @@ class Model(AltersData, metaclass=ModelBase):
             max_name_length = connection.ops.max_name_length()
             if max_name_length is None or connection.features.truncates_names:
                 continue
-            else:
-                if allowed_len is None:
-                    allowed_len = max_name_length
-                    db_alias = db
-                elif max_name_length < allowed_len:
-                    allowed_len = max_name_length
-                    db_alias = db
+            if allowed_len is None or max_name_length < allowed_len:
+                allowed_len = max_name_length
+                db_alias = db
 
         if allowed_len is None:
             return errors

@@ -36,16 +36,14 @@ class ForceTests(TestCase):
         # place.
         c1 = Counter(name="two", value=2)
         msg = "Cannot force an update in save() with no primary key."
-        with self.assertRaisesMessage(ValueError, msg):
-            with transaction.atomic():
-                c1.save(force_update=True)
+        with self.assertRaisesMessage(ValueError, msg), transaction.atomic():
+            c1.save(force_update=True)
         c1.save(force_insert=True)
 
         # Won't work because we can't insert a pk of the same value.
         c.value = 5
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                c.save(force_insert=True)
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            c.save(force_insert=True)
 
         # Trying to update should still fail, even with manual primary keys, if
         # the data isn't in the database already.

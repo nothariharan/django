@@ -48,9 +48,7 @@ class GEOSCoordSeq(GEOSBase):
     def __setitem__(self, index, value):
         "Set the coordinate sequence value at the given index."
         # Checking the input value
-        if isinstance(value, (list, tuple)):
-            pass
-        elif numpy and isinstance(value, numpy.ndarray):
+        if isinstance(value, (list, tuple)) or numpy and isinstance(value, numpy.ndarray):
             pass
         else:
             raise TypeError(
@@ -113,9 +111,9 @@ class GEOSCoordSeq(GEOSBase):
     def _point_getter(self):
         if self.dims == 3 and self._z:
             return self._get_point_3d
-        elif self.dims == 3 and self.hasm:
+        if self.dims == 3 and self.hasm:
             return self._get_point_3d_m
-        elif self.dims == 4 and self._z and self.hasm:
+        if self.dims == 4 and self._z and self.hasm:
             return self._get_point_4d
         return self._get_point_2d
 
@@ -231,10 +229,9 @@ class GEOSCoordSeq(GEOSBase):
         """
         if geos_version_tuple() >= (3, 14):
             return capi.cs_hasm(self._ptr)
-        else:
-            raise NotImplementedError(
-                "GEOSCoordSeq with an M dimension requires GEOS 3.14+."
-            )
+        raise NotImplementedError(
+            "GEOSCoordSeq with an M dimension requires GEOS 3.14+."
+        )
 
     # ### Other Methods ###
     def clone(self):

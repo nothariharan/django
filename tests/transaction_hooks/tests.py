@@ -202,27 +202,25 @@ class TestConnectionOnCommit(TransactionTestCase):
         self.assertDone([2])
 
     def test_no_savepoints_atomic_merged_with_outer(self):
-        with transaction.atomic():
-            with transaction.atomic():
-                self.do(1)
-                try:
-                    with transaction.atomic(savepoint=False):
-                        raise ForcedError()
-                except ForcedError:
-                    pass
+        with transaction.atomic(), transaction.atomic():
+            self.do(1)
+            try:
+                with transaction.atomic(savepoint=False):
+                    raise ForcedError()
+            except ForcedError:
+                pass
 
         self.assertDone([])
 
     @skipUnlessDBFeature("uses_savepoints")
     def test_inner_savepoint_does_not_affect_outer(self):
-        with transaction.atomic():
-            with transaction.atomic():
-                self.do(1)
-                try:
-                    with transaction.atomic():
-                        raise ForcedError()
-                except ForcedError:
-                    pass
+        with transaction.atomic(), transaction.atomic():
+            self.do(1)
+            try:
+                with transaction.atomic():
+                    raise ForcedError()
+            except ForcedError:
+                pass
 
         self.assertDone([1])
 

@@ -688,8 +688,7 @@ class PostAdmin(admin.ModelAdmin):
     def coolness(self, instance):
         if instance.pk:
             return "%s amount of cool." % instance.pk
-        else:
-            return "Unknown coolness."
+        return "Unknown coolness."
 
     @admin.display(description="Value in $US")
     def value(self, instance):

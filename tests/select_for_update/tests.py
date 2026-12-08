@@ -350,9 +350,8 @@ class SelectForUpdateTests(TransactionTestCase):
         """
         with self.assertRaisesMessage(
             NotSupportedError, "NOWAIT is not supported on this database backend."
-        ):
-            with transaction.atomic():
-                Person.objects.select_for_update(nowait=True).get()
+        ), transaction.atomic():
+            Person.objects.select_for_update(nowait=True).get()
 
     @skipIfDBFeature("has_select_for_update_skip_locked")
     @skipUnlessDBFeature("has_select_for_update")
@@ -363,9 +362,8 @@ class SelectForUpdateTests(TransactionTestCase):
         """
         with self.assertRaisesMessage(
             NotSupportedError, "SKIP LOCKED is not supported on this database backend."
-        ):
-            with transaction.atomic():
-                Person.objects.select_for_update(skip_locked=True).get()
+        ), transaction.atomic():
+            Person.objects.select_for_update(skip_locked=True).get()
 
     @skipIfDBFeature("has_select_for_update_of")
     @skipUnlessDBFeature("has_select_for_update")
@@ -446,16 +444,14 @@ class SelectForUpdateTests(TransactionTestCase):
         with self.assertRaisesMessage(
             FieldError,
             msg % "country, country__country_ptr, country__country_ptr__entity_ptr",
-        ):
-            with transaction.atomic():
-                EUCity.objects.select_related(
-                    "country",
-                ).select_for_update(of=("name",)).get()
+        ), transaction.atomic():
+            EUCity.objects.select_related(
+                "country",
+            ).select_for_update(of=("name",)).get()
         with self.assertRaisesMessage(
             FieldError, msg % "country_ptr, country_ptr__entity_ptr"
-        ):
-            with transaction.atomic():
-                EUCountry.objects.select_for_update(of=("name",)).get()
+        ), transaction.atomic():
+            EUCountry.objects.select_for_update(of=("name",)).get()
 
     @skipUnlessDBFeature("has_select_for_update", "has_select_for_update_of")
     def test_model_proxy_of_argument_raises_error_proxy_field_in_choices(self):
@@ -464,11 +460,10 @@ class SelectForUpdateTests(TransactionTestCase):
             "name. Only relational fields followed in the query are allowed. "
             "Choices are: self, country, country__entity_ptr."
         )
-        with self.assertRaisesMessage(FieldError, msg):
-            with transaction.atomic():
-                CityCountryProxy.objects.select_related(
-                    "country",
-                ).select_for_update(of=("name",)).get()
+        with self.assertRaisesMessage(FieldError, msg), transaction.atomic():
+            CityCountryProxy.objects.select_related(
+                "country",
+            ).select_for_update(of=("name",)).get()
 
     @skipUnlessDBFeature("has_select_for_update", "has_select_for_update_of")
     def test_reverse_one_to_one_of_arguments(self):

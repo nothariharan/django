@@ -154,8 +154,7 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
         lst = [func(i) for i in range(len(self))]
         if numpy:
             return numpy.array(lst)  # ARRRR!
-        else:
-            return lst
+        return lst
 
     @property
     def array(self):
@@ -177,8 +176,7 @@ class LineString(LinearGeometryMixin, GEOSGeometry):
         "Return a list or numpy array of the Z variable."
         if not self.hasz:
             return None
-        else:
-            return self._listarr(self._cs.getZ)
+        return self._listarr(self._cs.getZ)
 
 
 # LinearRings are LineStrings used within Polygons.

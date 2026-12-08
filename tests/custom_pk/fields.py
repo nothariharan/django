@@ -37,26 +37,26 @@ class MyWrapperField(models.CharField):
 
     def to_python(self, value):
         if not value:
-            return
+            return None
         if not isinstance(value, MyWrapper):
             value = MyWrapper(value)
         return value
 
     def from_db_value(self, value, expression, connection):
         if not value:
-            return
+            return None
         return MyWrapper(value)
 
     def get_db_prep_save(self, value, connection):
         if not value:
-            return
+            return None
         if isinstance(value, MyWrapper):
             return str(value)
         return value
 
     def get_db_prep_value(self, value, connection, prepared=False):
         if not value:
-            return
+            return None
         if isinstance(value, MyWrapper):
             return str(value)
         return value

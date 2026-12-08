@@ -3,7 +3,7 @@ import mimetypes
 import pickle
 import re
 import tempfile
-from datetime import datetime, timezone
+from datetime import datetime, timezone, UTC
 from email import message_from_bytes as _message_from_bytes
 from email import policy
 from email.headerregistry import Address
@@ -251,8 +251,7 @@ class MailTestsMixin:
     def use_email_backend(self, backend):
         if hasattr(settings, "MAILERS"):
             return self.settings(MAILERS={"default": {"BACKEND": backend}})
-        else:
-            return override_deprecated_email_settings(EMAIL_BACKEND=backend)
+        return override_deprecated_email_settings(EMAIL_BACKEND=backend)
 
 
 @ignore_no_default_mailer_warning()
@@ -572,7 +571,7 @@ class EmailMessageTests(MailTestsMixin, SimpleTestCase):
         so that it uses the email header date format.
         """
         email = EmailMessage(
-            headers={"Date": datetime(2001, 11, 9, 1, 8, 47, tzinfo=timezone.utc)},
+            headers={"Date": datetime(2001, 11, 9, 1, 8, 47, tzinfo=UTC)},
         )
         message = email.message()
         self.assertEqual(message["Date"], "Fri, 09 Nov 2001 01:08:47 +0000")

@@ -454,7 +454,7 @@ class EmptyLabelTestCase(TestCase):
                 m = f.save()
                 self.assertEqual(expected, getattr(m, key))
                 self.assertEqual(
-                    "No Preference", getattr(m, "get_{}_display".format(key))()
+                    "No Preference", getattr(m, f"get_{key}_display")()
                 )
 
     def test_empty_field_integer(self):

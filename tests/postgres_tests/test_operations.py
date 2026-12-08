@@ -707,11 +707,10 @@ class ValidateConstraintTests(OperationTestBase):
                 self.app_label, editor, project_state, new_state
             )
         # Reversal is a noop.
-        with connection.schema_editor() as editor:
-            with self.assertNumQueries(0):
-                operation.database_backwards(
-                    self.app_label, editor, new_state, project_state
-                )
+        with connection.schema_editor() as editor, self.assertNumQueries(0):
+            operation.database_backwards(
+                self.app_label, editor, new_state, project_state
+            )
         # Deconstruction.
         name, args, kwargs = operation.deconstruct()
         self.assertEqual(name, "ValidateConstraint")

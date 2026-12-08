@@ -67,9 +67,8 @@ class MigrationLoader:
         """
         if app_label in settings.MIGRATION_MODULES:
             return settings.MIGRATION_MODULES[app_label], True
-        else:
-            app_package_name = apps.get_app_config(app_label).name
-            return "%s.%s" % (app_package_name, MIGRATIONS_MODULE_NAME), False
+        app_package_name = apps.get_app_config(app_label).name
+        return "%s.%s" % (app_package_name, MIGRATIONS_MODULE_NAME), False
 
     def load_disk(self):
         """Load the migrations from all INSTALLED_APPS from disk."""
@@ -125,8 +124,7 @@ class MigrationLoader:
                             "Couldn't import %r as it appears to be a stale "
                             ".pyc file." % migration_path
                         ) from e
-                    else:
-                        raise
+                    raise
                 if not hasattr(migration_module, "Migration"):
                     raise BadMigrationError(
                         "Migration %s in app %s has no Migration class"
@@ -160,13 +158,12 @@ class MigrationLoader:
                 "There is more than one migration for '%s' with the prefix '%s'"
                 % (app_label, name_prefix)
             )
-        elif not results:
+        if not results:
             raise KeyError(
                 f"There is no migration for '{app_label}' with the prefix "
                 f"'{name_prefix}'"
             )
-        else:
-            return self.disk_migrations[results[0]]
+        return self.disk_migrations[results[0]]
 
     def check_key(self, key, current_app):
         if (key[1] != "__first__" and key[1] != "__latest__") or key in self.graph:
@@ -177,25 +174,24 @@ class MigrationLoader:
         # migrations.
         if key[0] == current_app:
             # Ignore __first__ references to the same app (#22325)
-            return
+            return None
         if key[0] in self.unmigrated_apps:
             # This app isn't migrated, but something depends on it.
             # The models will get auto-added into the state, though
             # so we're fine.
-            return
+            return None
         if key[0] in self.migrated_apps:
             try:
                 if key[1] == "__first__":
                     return self.graph.root_nodes(key[0])[0]
-                else:  # "__latest__"
-                    return self.graph.leaf_nodes(key[0])[0]
+                # "__latest__"
+                return self.graph.leaf_nodes(key[0])[0]
             except IndexError:
                 if self.ignore_no_migrations:
                     return None
-                else:
-                    raise ValueError(
-                        "Dependency on app with no migrations: %s" % key[0]
-                    )
+                raise ValueError(
+                    "Dependency on app with no migrations: %s" % key[0]
+                )
         raise ValueError("Dependency on unknown app: %s" % key[0])
 
     def add_internal_dependencies(self, key, migration):
@@ -235,7 +231,7 @@ class MigrationLoader:
     def replace_migration(self, migration_key):
         if completed_replacement := self.replacements_progress.get(migration_key, None):
             return
-        elif completed_replacement is False:
+        if completed_replacement is False:
             # Called before but not finished the replacement, this means there
             # is a circular dependency.
             raise CommandError(
@@ -330,12 +326,10 @@ class MigrationLoader:
                 if not is_replaced:
                     tries = ", ".join("%s.%s" % c for c in candidates)
                     raise NodeNotFoundError(
-                        "Migration {0} depends on nonexistent node ('{1}', '{2}'). "
-                        "Django tried to replace migration {1}.{2} with any of [{3}] "
+                        f"Migration {exc.origin} depends on nonexistent node ('{exc.node[0]}', '{exc.node[1]}'). "
+                        f"Django tried to replace migration {exc.node[0]}.{exc.node[1]} with any of [{tries}] "
                         "but wasn't able to because some of the replaced migrations "
-                        "are already applied.".format(
-                            exc.origin, exc.node[0], exc.node[1], tries
-                        ),
+                        "are already applied.",
                         exc.node,
                     ) from exc
             raise
@@ -359,14 +353,8 @@ class MigrationLoader:
                     if self.all_replaced_applied(parent.key, applied):
                         continue
                     raise InconsistentMigrationHistory(
-                        "Migration {}.{} is applied before its dependency "
-                        "{}.{} on database '{}'.".format(
-                            migration[0],
-                            migration[1],
-                            parent[0],
-                            parent[1],
-                            connection.alias,
-                        )
+                        f"Migration {migration[0]}.{migration[1]} is applied before its dependency "
+                        f"{parent[0]}.{parent[1]} on database '{connection.alias}'."
                     )
 
     def all_replaced_applied(self, migration_key, applied):

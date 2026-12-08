@@ -819,8 +819,7 @@ class Parser:
     def find_filter(self, filter_name):
         if filter_name in self.filters:
             return self.filters[filter_name]
-        else:
-            raise TemplateSyntaxError("Invalid filter: '%s'" % filter_name)
+        raise TemplateSyntaxError("Invalid filter: '%s'" % filter_name)
 
 
 # This only matches constant *strings* (things in quotes or marked for
@@ -935,10 +934,8 @@ class FilterExpression:
                     if string_if_invalid:
                         if "%s" in string_if_invalid:
                             return string_if_invalid % self.var
-                        else:
-                            return string_if_invalid
-                    else:
-                        obj = string_if_invalid
+                        return string_if_invalid
+                    obj = string_if_invalid
         else:
             obj = self.var
         for func, args in self.filters:
@@ -1075,8 +1072,7 @@ class Variable:
             msgid = mark_safe(msgid) if is_safe else msgid
             if self.message_context:
                 return pgettext_lazy(self.message_context, msgid)
-            else:
-                return gettext_lazy(msgid)
+            return gettext_lazy(msgid)
         return value
 
     def __repr__(self):
@@ -1179,7 +1175,6 @@ class Node:
         """
         Return the node rendered as a string.
         """
-        pass
 
     def render_annotated(self, context):
         """
@@ -1272,8 +1267,7 @@ def render_value_in_context(value, context):
         if not issubclass(type(value), str):
             value = str(value)
         return conditional_escape(value)
-    else:
-        return str(value)
+    return str(value)
 
 
 class VariableNode(Node):

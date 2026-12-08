@@ -68,14 +68,14 @@ def get_commands():
     The dictionary is cached on the first call and reused on subsequent
     calls.
     """
-    commands = {name: "django.core" for name in find_commands(__path__[0])}
+    commands = dict.fromkeys(find_commands(__path__[0]), "django.core")
 
     if not settings.configured:
         return commands
 
     for app_config in reversed(apps.get_app_configs()):
         path = os.path.join(app_config.path, "management")
-        commands.update({name: app_config.name for name in find_commands(path)})
+        commands.update(dict.fromkeys(find_commands(path), app_config.name))
 
     return commands
 
@@ -220,7 +220,7 @@ class ManagementUtility:
                 "",
                 "Available subcommands:",
             ]
-            commands_dict = defaultdict(lambda: [])
+            commands_dict = defaultdict(list)
             for name, app in get_commands().items():
                 if app == "django.core":
                     app = "django"

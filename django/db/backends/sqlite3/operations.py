@@ -166,8 +166,7 @@ class DatabaseOperations(BaseDatabaseOperations):
             return sql % params
         # For consistency with SQLiteCursorWrapper.execute(), just return sql
         # when there are no parameters. See #13648 and #17158.
-        else:
-            return sql
+        return sql
 
     def quote_name(self, name):
         if name.startswith('"') and name.endswith('"'):
@@ -349,7 +348,7 @@ class DatabaseOperations(BaseDatabaseOperations):
         # function that's registered in connect().
         if connector == "^":
             return "POWER(%s)" % ",".join(sub_expressions)
-        elif connector == "#":
+        if connector == "#":
             return "BITXOR(%s)" % ",".join(sub_expressions)
         return super().combine_expression(connector, sub_expressions)
 

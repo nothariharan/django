@@ -48,14 +48,13 @@ class Layer(GDALBase):
             if index < 0:
                 raise IndexError("Negative indices are not allowed on OGR Layers.")
             return self._make_feature(index)
-        elif isinstance(index, slice):
+        if isinstance(index, slice):
             # A slice was given
             start, stop, stride = index.indices(self.num_feat)
             return [self._make_feature(fid) for fid in range(start, stop, stride)]
-        else:
-            raise TypeError(
-                "Integers and slices may only be used when indexing OGR Layers."
-            )
+        raise TypeError(
+            "Integers and slices may only be used when indexing OGR Layers."
+        )
 
     def __iter__(self):
         "Iterate over each Feature in the Layer."
@@ -220,8 +219,7 @@ class Layer(GDALBase):
             from django.contrib.gis.geos import GEOSGeometry
 
             return [GEOSGeometry(feat.geom.wkb) for feat in self]
-        else:
-            return [feat.geom for feat in self]
+        return [feat.geom for feat in self]
 
     def test_capability(self, capability):
         """

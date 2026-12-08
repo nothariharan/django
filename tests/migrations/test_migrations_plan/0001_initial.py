@@ -3,12 +3,10 @@ from django.db import migrations, models
 
 def grow_tail(x, y):
     """Grow salamander tail."""
-    pass
 
 
 def shrink_tail(x, y):
     """Shrink salamander tail."""
-    pass
 
 
 class Migration(migrations.Migration):

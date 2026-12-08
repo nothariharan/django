@@ -85,8 +85,7 @@ def std_call(func):
     """
     if os.name == "nt":
         return lwingdal[func]
-    else:
-        return lgdal[func]
+    return lgdal[func]
 
 
 # #### Version-information functions. ####

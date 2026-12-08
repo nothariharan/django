@@ -29,8 +29,7 @@ def file_upload_view(request):
         if os.path.dirname(form_data["file_field"].name) != "":
             return HttpResponseServerError()
         return HttpResponse()
-    else:
-        return HttpResponseServerError()
+    return HttpResponseServerError()
 
 
 def file_upload_view_verify(request):

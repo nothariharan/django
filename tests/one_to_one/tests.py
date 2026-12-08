@@ -149,9 +149,8 @@ class OneToOneTests(TestCase):
         # This will fail because each one-to-one field must be unique (and
         # link2=o1 was used for x1, above).
         mm = MultiModel(link1=self.p2, link2=o1, name="x1")
-        with self.assertRaises(IntegrityError):
-            with transaction.atomic():
-                mm.save()
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            mm.save()
 
     def test_unsaved_object(self):
         """

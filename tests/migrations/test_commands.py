@@ -1711,56 +1711,53 @@ class MakeMigrationsTests(MigrationTestBase):
         def patched_has_table(migration_recorder):
             if migration_recorder.connection is connections["other"]:
                 raise Exception("Other connection")
-            else:
-                return mock.DEFAULT
+            return mock.DEFAULT
 
         self.assertTableNotExists("migrations_unicodemodel")
         apps.register_model("migrations", UnicodeModel)
         with mock.patch.object(
             MigrationRecorder, "has_table", autospec=True, side_effect=patched_has_table
-        ) as has_table:
-            with self.temporary_migration_module() as migration_dir:
+        ) as has_table, self.temporary_migration_module() as migration_dir:
+            call_command("makemigrations", "migrations", verbosity=0)
+            initial_file = os.path.join(migration_dir, "0001_initial.py")
+            self.assertTrue(os.path.exists(initial_file))
+            self.assertEqual(has_table.call_count, 1)  # 'default' is checked
+
+            # Router says not to migrate 'other' so consistency shouldn't
+            # be checked.
+            with self.settings(DATABASE_ROUTERS=["migrations.routers.TestRouter"]):
                 call_command("makemigrations", "migrations", verbosity=0)
-                initial_file = os.path.join(migration_dir, "0001_initial.py")
-                self.assertTrue(os.path.exists(initial_file))
-                self.assertEqual(has_table.call_count, 1)  # 'default' is checked
+            self.assertEqual(has_table.call_count, 2)  # 'default' again
 
-                # Router says not to migrate 'other' so consistency shouldn't
-                # be checked.
-                with self.settings(DATABASE_ROUTERS=["migrations.routers.TestRouter"]):
+            # With a router that doesn't prohibit migrating 'other',
+            # consistency is checked.
+            with self.settings(
+                DATABASE_ROUTERS=["migrations.routers.DefaultOtherRouter"]
+            ), self.assertRaisesMessage(Exception, "Other connection"):
+                call_command("makemigrations", "migrations", verbosity=0)
+            self.assertEqual(has_table.call_count, 4)  # 'default' and 'other'
+
+            # With a router that doesn't allow migrating on any database,
+            # no consistency checks are made.
+            with self.settings(DATABASE_ROUTERS=["migrations.routers.TestRouter"]):
+                with mock.patch.object(
+                    TestRouter, "allow_migrate", return_value=False
+                ) as allow_migrate:
                     call_command("makemigrations", "migrations", verbosity=0)
-                self.assertEqual(has_table.call_count, 2)  # 'default' again
-
-                # With a router that doesn't prohibit migrating 'other',
-                # consistency is checked.
-                with self.settings(
-                    DATABASE_ROUTERS=["migrations.routers.DefaultOtherRouter"]
-                ):
-                    with self.assertRaisesMessage(Exception, "Other connection"):
-                        call_command("makemigrations", "migrations", verbosity=0)
-                self.assertEqual(has_table.call_count, 4)  # 'default' and 'other'
-
-                # With a router that doesn't allow migrating on any database,
-                # no consistency checks are made.
-                with self.settings(DATABASE_ROUTERS=["migrations.routers.TestRouter"]):
-                    with mock.patch.object(
-                        TestRouter, "allow_migrate", return_value=False
-                    ) as allow_migrate:
-                        call_command("makemigrations", "migrations", verbosity=0)
-                allow_migrate.assert_any_call(
-                    "other", "migrations", model_name="UnicodeModel"
-                )
-                # allow_migrate() is called with the correct arguments.
-                self.assertGreater(len(allow_migrate.mock_calls), 0)
-                called_aliases = set()
-                for mock_call in allow_migrate.mock_calls:
-                    _, call_args, call_kwargs = mock_call
-                    connection_alias, app_name = call_args
-                    called_aliases.add(connection_alias)
-                    # Raises an error if invalid app_name/model_name occurs.
-                    apps.get_app_config(app_name).get_model(call_kwargs["model_name"])
-                self.assertEqual(called_aliases, set(connections))
-                self.assertEqual(has_table.call_count, 4)
+            allow_migrate.assert_any_call(
+                "other", "migrations", model_name="UnicodeModel"
+            )
+            # allow_migrate() is called with the correct arguments.
+            self.assertGreater(len(allow_migrate.mock_calls), 0)
+            called_aliases = set()
+            for mock_call in allow_migrate.mock_calls:
+                _, call_args, call_kwargs = mock_call
+                connection_alias, app_name = call_args
+                called_aliases.add(connection_alias)
+                # Raises an error if invalid app_name/model_name occurs.
+                apps.get_app_config(app_name).get_model(call_kwargs["model_name"])
+            self.assertEqual(called_aliases, set(connections))
+            self.assertEqual(has_table.call_count, 4)
 
     def test_failing_migration(self):
         # If a migration fails to serialize, it shouldn't generate an empty
@@ -1780,9 +1777,8 @@ class MakeMigrationsTests(MigrationTestBase):
         """
         with self.temporary_migration_module(
             module="migrations.test_migrations_conflict"
-        ):
-            with self.assertRaises(CommandError) as context:
-                call_command("makemigrations")
+        ), self.assertRaises(CommandError) as context:
+            call_command("makemigrations")
         self.assertEqual(
             str(context.exception),
             "Conflicting migrations detected; multiple leaf nodes in the "
@@ -2027,12 +2023,10 @@ class MakeMigrationsTests(MigrationTestBase):
             class Meta:
                 app_label = "migrations"
 
-        with self.assertRaises(SystemExit):
-            with self.temporary_migration_module(
-                module="migrations.test_migrations_no_default"
-            ):
-                with captured_stdout() as out:
-                    call_command("makemigrations", "migrations", interactive=False)
+        with self.assertRaises(SystemExit), self.temporary_migration_module(
+            module="migrations.test_migrations_no_default"
+        ), captured_stdout() as out:
+            call_command("makemigrations", "migrations", interactive=False)
         self.assertIn(
             "Field 'silly_int' on model 'sillymodel' not migrated: it is "
             "impossible to add a non-nullable field without specifying a "
@@ -2210,9 +2204,8 @@ class MakeMigrationsTests(MigrationTestBase):
 
         with self.temporary_migration_module(
             module="migrations.test_migrations_no_default",
-        ):
-            with captured_stdout() as out:
-                call_command("makemigrations", "migrations", interactive=True)
+        ), captured_stdout() as out:
+            call_command("makemigrations", "migrations", interactive=True)
         self.assertIn("Rename model SillyModel to RenamedModel", out.getvalue())
 
     @mock.patch("builtins.input", return_value="Y")
@@ -2225,9 +2218,8 @@ class MakeMigrationsTests(MigrationTestBase):
 
         with self.temporary_migration_module(
             module="migrations.test_migrations_no_default",
-        ):
-            with captured_stdout() as out:
-                call_command("makemigrations", "migrations", interactive=True)
+        ), captured_stdout() as out:
+            call_command("makemigrations", "migrations", interactive=True)
         self.assertIn(
             "Rename field silly_field on sillymodel to silly_rename",
             out.getvalue(),
@@ -2707,11 +2699,10 @@ class MakeMigrationsTests(MigrationTestBase):
         with mock.patch(
             "django.db.migrations.loader.MigrationLoader.check_consistent_history",
             side_effect=OperationalError("could not connect to server"),
-        ):
-            with self.temporary_migration_module():
-                with self.assertWarns(RuntimeWarning) as cm:
-                    call_command("makemigrations", verbosity=0)
-                self.assertEqual(str(cm.warning), msg)
+        ), self.temporary_migration_module():
+            with self.assertWarns(RuntimeWarning) as cm:
+                call_command("makemigrations", verbosity=0)
+            self.assertEqual(str(cm.warning), msg)
 
     @mock.patch("builtins.input", return_value="1")
     @mock.patch(

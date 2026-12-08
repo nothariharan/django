@@ -52,7 +52,7 @@ class URLEncodeTests(SimpleTestCase):
                 return "custom"
 
             def __iter__(self):
-                yield from range(0, 3)
+                yield from range(3)
 
         self.assertEqual(urlencode({"a": IterableWithStr()}, doseq=False), "a=custom")
 

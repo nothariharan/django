@@ -209,7 +209,6 @@ class MethodDecoratorTests(SimpleTestCase):
             @myattr2_dec_m
             def method(self):
                 "A method"
-                pass
 
         # Decorate using method_decorator() on both the class and the method.
         # The decorators applied to the methods are applied before the ones
@@ -219,14 +218,12 @@ class MethodDecoratorTests(SimpleTestCase):
             @method_decorator(myattr2_dec_m)
             def method(self):
                 "A method"
-                pass
 
         # Decorate using an iterable of function decorators.
         @method_decorator((myattr_dec, myattr2_dec), "method")
         class TestFunctionIterable:
             def method(self):
                 "A method"
-                pass
 
         # Decorate using an iterable of method decorators.
         decorators = (myattr_dec_m, myattr2_dec_m)
@@ -235,7 +232,6 @@ class MethodDecoratorTests(SimpleTestCase):
         class TestMethodIterable:
             def method(self):
                 "A method"
-                pass
 
         tests = (
             TestPlain,
@@ -277,7 +273,6 @@ class MethodDecoratorTests(SimpleTestCase):
             class TestIterable:
                 def method(self):
                     "A method"
-                    pass
 
     # Test for argumented decorator
     def test_argumented(self):

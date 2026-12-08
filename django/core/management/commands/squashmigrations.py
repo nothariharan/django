@@ -126,8 +126,7 @@ class Command(BaseCommand):
                     if not answer:
                         answer = "n"
                         break
-                    else:
-                        answer = answer[0].lower()
+                    answer = answer[0].lower()
                 if answer != "y":
                     return
 
@@ -143,7 +142,7 @@ class Command(BaseCommand):
             operations.extend(smigration.operations)
             for dependency in smigration.dependencies:
                 if isinstance(dependency, SwappableTuple):
-                    if settings.AUTH_USER_MODEL == dependency.setting:
+                    if dependency.setting == settings.AUTH_USER_MODEL:
                         dependencies.add(("__setting__", "AUTH_USER_MODEL"))
                     else:
                         dependencies.add(dependency)

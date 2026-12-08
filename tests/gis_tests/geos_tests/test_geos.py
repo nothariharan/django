@@ -1656,12 +1656,11 @@ class GEOSTest(SimpleTestCase, TestDataMixin):
             (b"3.6.2-CAPI-1.10.2 4d2925d6", (3, 6, 2)),
         )
         for version_string, version_tuple in versions:
-            with self.subTest(version_string=version_string):
-                with mock.patch(
-                    "django.contrib.gis.geos.libgeos.geos_version",
-                    lambda: version_string,
-                ):
-                    self.assertEqual(geos_version_tuple(), version_tuple)
+            with self.subTest(version_string=version_string), mock.patch(
+                "django.contrib.gis.geos.libgeos.geos_version",
+                lambda: version_string,
+            ):
+                self.assertEqual(geos_version_tuple(), version_tuple)
 
     def test_from_gml(self):
         self.assertEqual(

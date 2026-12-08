@@ -45,7 +45,7 @@ if version < (2, 2, 1):
 # expects time.
 django_conversions = {
     **conversions,
-    **{FIELD_TYPE.TIME: backend_utils.typecast_time},
+    FIELD_TYPE.TIME: backend_utils.typecast_time,
 }
 
 # This should match the numerical portion of the version numbers (we can treat

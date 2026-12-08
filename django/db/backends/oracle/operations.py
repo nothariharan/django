@@ -565,8 +565,7 @@ END;
     def tablespace_sql(self, tablespace, inline=False):
         if inline:
             return "USING INDEX TABLESPACE %s" % self.quote_name(tablespace)
-        else:
-            return "TABLESPACE %s" % self.quote_name(tablespace)
+        return "TABLESPACE %s" % self.quote_name(tablespace)
 
     def adapt_datefield_value(self, value):
         """
@@ -624,17 +623,17 @@ END;
         lhs, rhs = sub_expressions
         if connector == "%%":
             return "MOD(%s)" % ",".join(sub_expressions)
-        elif connector == "&":
+        if connector == "&":
             return "BITAND(%s)" % ",".join(sub_expressions)
-        elif connector == "|":
+        if connector == "|":
             return "BITAND(-%(lhs)s-1,%(rhs)s)+%(lhs)s" % {"lhs": lhs, "rhs": rhs}
-        elif connector == "<<":
+        if connector == "<<":
             return "(%(lhs)s * POWER(2, %(rhs)s))" % {"lhs": lhs, "rhs": rhs}
-        elif connector == ">>":
+        if connector == ">>":
             return "FLOOR(%(lhs)s / POWER(2, %(rhs)s))" % {"lhs": lhs, "rhs": rhs}
-        elif connector == "^":
+        if connector == "^":
             return "POWER(%s)" % ",".join(sub_expressions)
-        elif connector == "#":
+        if connector == "#":
             raise NotSupportedError("Bitwise XOR is not supported in Oracle.")
         return super().combine_expression(connector, sub_expressions)
 

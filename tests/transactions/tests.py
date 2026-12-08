@@ -80,10 +80,9 @@ class AtomicTests(TransactionTestCase):
         self.assertSequenceEqual(Reporter.objects.all(), [reporter])
 
     def test_rollback(self):
-        with self.assertRaisesMessage(Exception, "Oops"):
-            with transaction.atomic():
-                Reporter.objects.create(first_name="Haddock")
-                raise Exception("Oops, that's his last name")
+        with self.assertRaisesMessage(Exception, "Oops"), transaction.atomic():
+            Reporter.objects.create(first_name="Haddock")
+            raise Exception("Oops, that's his last name")
         self.assertSequenceEqual(Reporter.objects.all(), [])
 
     def test_nested_commit_commit(self):
@@ -105,23 +104,21 @@ class AtomicTests(TransactionTestCase):
         self.assertSequenceEqual(Reporter.objects.all(), [reporter])
 
     def test_nested_rollback_commit(self):
-        with self.assertRaisesMessage(Exception, "Oops"):
+        with self.assertRaisesMessage(Exception, "Oops"), transaction.atomic():
+            Reporter.objects.create(last_name="Tintin")
             with transaction.atomic():
-                Reporter.objects.create(last_name="Tintin")
-                with transaction.atomic():
-                    Reporter.objects.create(last_name="Haddock")
-                raise Exception("Oops, that's his first name")
+                Reporter.objects.create(last_name="Haddock")
+            raise Exception("Oops, that's his first name")
         self.assertSequenceEqual(Reporter.objects.all(), [])
 
     def test_nested_rollback_rollback(self):
-        with self.assertRaisesMessage(Exception, "Oops"):
-            with transaction.atomic():
-                Reporter.objects.create(last_name="Tintin")
-                with self.assertRaisesMessage(Exception, "Oops"):
-                    with transaction.atomic():
-                        Reporter.objects.create(first_name="Haddock")
-                    raise Exception("Oops, that's his last name")
-                raise Exception("Oops, that's his first name")
+        with self.assertRaisesMessage(Exception, "Oops"), transaction.atomic():
+            Reporter.objects.create(last_name="Tintin")
+            with self.assertRaisesMessage(Exception, "Oops"):
+                with transaction.atomic():
+                    Reporter.objects.create(first_name="Haddock")
+                raise Exception("Oops, that's his last name")
+            raise Exception("Oops, that's his first name")
         self.assertSequenceEqual(Reporter.objects.all(), [])
 
     def test_merged_commit_commit(self):
@@ -144,23 +141,21 @@ class AtomicTests(TransactionTestCase):
         self.assertSequenceEqual(Reporter.objects.all(), [])
 
     def test_merged_rollback_commit(self):
-        with self.assertRaisesMessage(Exception, "Oops"):
-            with transaction.atomic():
-                Reporter.objects.create(last_name="Tintin")
-                with transaction.atomic(savepoint=False):
-                    Reporter.objects.create(last_name="Haddock")
-                raise Exception("Oops, that's his first name")
+        with self.assertRaisesMessage(Exception, "Oops"), transaction.atomic():
+            Reporter.objects.create(last_name="Tintin")
+            with transaction.atomic(savepoint=False):
+                Reporter.objects.create(last_name="Haddock")
+            raise Exception("Oops, that's his first name")
         self.assertSequenceEqual(Reporter.objects.all(), [])
 
     def test_merged_rollback_rollback(self):
-        with self.assertRaisesMessage(Exception, "Oops"):
-            with transaction.atomic():
-                Reporter.objects.create(last_name="Tintin")
-                with self.assertRaisesMessage(Exception, "Oops"):
-                    with transaction.atomic(savepoint=False):
-                        Reporter.objects.create(first_name="Haddock")
-                    raise Exception("Oops, that's his last name")
-                raise Exception("Oops, that's his first name")
+        with self.assertRaisesMessage(Exception, "Oops"), transaction.atomic():
+            Reporter.objects.create(last_name="Tintin")
+            with self.assertRaisesMessage(Exception, "Oops"):
+                with transaction.atomic(savepoint=False):
+                    Reporter.objects.create(first_name="Haddock")
+                raise Exception("Oops, that's his last name")
+            raise Exception("Oops, that's his first name")
         self.assertSequenceEqual(Reporter.objects.all(), [])
 
     def test_reuse_commit_commit(self):
@@ -177,32 +172,29 @@ class AtomicTests(TransactionTestCase):
         atomic = transaction.atomic()
         with atomic:
             reporter = Reporter.objects.create(first_name="Tintin")
-            with self.assertRaisesMessage(Exception, "Oops"):
-                with atomic:
-                    Reporter.objects.create(first_name="Haddock")
-                    raise Exception("Oops, that's his last name")
+            with self.assertRaisesMessage(Exception, "Oops"), atomic:
+                Reporter.objects.create(first_name="Haddock")
+                raise Exception("Oops, that's his last name")
         self.assertSequenceEqual(Reporter.objects.all(), [reporter])
 
     def test_reuse_rollback_commit(self):
         atomic = transaction.atomic()
-        with self.assertRaisesMessage(Exception, "Oops"):
+        with self.assertRaisesMessage(Exception, "Oops"), atomic:
+            Reporter.objects.create(last_name="Tintin")
             with atomic:
-                Reporter.objects.create(last_name="Tintin")
-                with atomic:
-                    Reporter.objects.create(last_name="Haddock")
-                raise Exception("Oops, that's his first name")
+                Reporter.objects.create(last_name="Haddock")
+            raise Exception("Oops, that's his first name")
         self.assertSequenceEqual(Reporter.objects.all(), [])
 
     def test_reuse_rollback_rollback(self):
         atomic = transaction.atomic()
-        with self.assertRaisesMessage(Exception, "Oops"):
-            with atomic:
-                Reporter.objects.create(last_name="Tintin")
-                with self.assertRaisesMessage(Exception, "Oops"):
-                    with atomic:
-                        Reporter.objects.create(first_name="Haddock")
-                    raise Exception("Oops, that's his last name")
-                raise Exception("Oops, that's his first name")
+        with self.assertRaisesMessage(Exception, "Oops"), atomic:
+            Reporter.objects.create(last_name="Tintin")
+            with self.assertRaisesMessage(Exception, "Oops"):
+                with atomic:
+                    Reporter.objects.create(first_name="Haddock")
+                raise Exception("Oops, that's his last name")
+            raise Exception("Oops, that's his first name")
         self.assertSequenceEqual(Reporter.objects.all(), [])
 
     def test_force_rollback(self):
@@ -231,12 +223,11 @@ class AtomicTests(TransactionTestCase):
     @skipUnlessDBFeature("can_release_savepoints")
     def test_failure_on_exit_transaction(self):
         with transaction.atomic():
-            with self.assertRaises(DatabaseError):
-                with transaction.atomic():
-                    Reporter.objects.create(last_name="Tintin")
-                    self.assertEqual(len(Reporter.objects.all()), 1)
-                    # Incorrect savepoint id to provoke a database error.
-                    connection.savepoint_ids.append("12")
+            with self.assertRaises(DatabaseError), transaction.atomic():
+                Reporter.objects.create(last_name="Tintin")
+                self.assertEqual(len(Reporter.objects.all()), 1)
+                # Incorrect savepoint id to provoke a database error.
+                connection.savepoint_ids.append("12")
             with self.assertRaises(transaction.TransactionManagementError):
                 len(Reporter.objects.all())
             self.assertIs(connection.needs_rollback, True)
@@ -328,11 +319,10 @@ class AtomicErrorsTests(TransactionTestCase):
 
     def test_atomic_prevents_setting_autocommit(self):
         autocommit = transaction.get_autocommit()
-        with transaction.atomic():
-            with self.assertRaisesMessage(
-                transaction.TransactionManagementError, self.forbidden_atomic_msg
-            ):
-                transaction.set_autocommit(not autocommit)
+        with transaction.atomic(), self.assertRaisesMessage(
+            transaction.TransactionManagementError, self.forbidden_atomic_msg
+        ):
+            transaction.set_autocommit(not autocommit)
         # Make sure autocommit wasn't changed.
         self.assertEqual(connection.autocommit, autocommit)
 
@@ -571,10 +561,9 @@ class DurableTestsBase:
 
     def test_nested_inner_durable(self):
         msg = "A durable atomic block cannot be nested within another atomic block."
-        with transaction.atomic():
-            with self.assertRaisesMessage(RuntimeError, msg):
-                with transaction.atomic(durable=True):
-                    pass
+        with transaction.atomic(), self.assertRaisesMessage(RuntimeError, msg):
+            with transaction.atomic(durable=True):
+                pass
 
     def test_sequence_of_durables(self):
         with transaction.atomic(durable=True):

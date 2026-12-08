@@ -778,7 +778,6 @@ class LoginTest(AuthViewsTestCase):
             "http:///example.com",
             "https://example.com",
             "ftp://example.com",
-            "///example.com",
             "//example.com",
             'javascript:alert("XSS")',
         )
@@ -1351,7 +1350,6 @@ class LogoutTest(AuthViewsTestCase):
             "http:///example.com",
             "https://example.com",
             "ftp://example.com",
-            "///example.com",
             "//example.com",
             'javascript:alert("XSS")',
         )

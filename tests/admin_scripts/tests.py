@@ -2279,7 +2279,7 @@ class CommandTypes(AdminScriptTestCase):
         being executed (#21255).
         """
         command = BaseCommand()
-        command.check = lambda: []
+        command.check = list
         command.handle = lambda *args, **kwargs: args
         with mock.patch("django.core.management.base.connections") as mock_connections:
             command.run_from_argv(["", ""])
@@ -3109,8 +3109,8 @@ class StartApp(AdminScriptTestCase):
                 out, err = self.run_django_admin(args)
                 self.assertOutput(
                     err,
-                    "CommandError: '{}' is not a valid app name. Please make "
-                    "sure the name is a valid identifier.".format(bad_name),
+                    f"CommandError: '{bad_name}' is not a valid app name. Please make "
+                    "sure the name is a valid identifier.",
                 )
                 self.assertFalse(os.path.exists(testproject_dir))
 

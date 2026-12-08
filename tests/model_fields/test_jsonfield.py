@@ -901,7 +901,7 @@ class TestQuerying(TestCase):
             "curly{{{brace}}}s",
             "escape\uffff'seq'\uffffue\uffff'nce",
         ]
-        json_value = {key: "some value" for key in test_keys}
+        json_value = dict.fromkeys(test_keys, "some value")
         obj = NullableJSONModel.objects.create(value=json_value)
         obj.refresh_from_db()
         self.assertEqual(obj.value, json_value)
@@ -923,7 +923,7 @@ class TestQuerying(TestCase):
             'double"',
             "m\\i@x. m🤡'a,t{{{ch}}}e?d$\"'es\uffff'ca\uffff'pe",
         ]
-        json_value = {key: "some value" for key in test_keys}
+        json_value = dict.fromkeys(test_keys, "some value")
         obj = NullableJSONModel.objects.create(value=json_value)
         obj.refresh_from_db()
         self.assertEqual(obj.value, json_value)

@@ -702,7 +702,7 @@ class CheckboxInput(Input):
     def format_value(self, value):
         """Only return the 'value' attribute if value isn't empty."""
         if value is True or value is False or value is None or value == "":
-            return
+            return None
         return str(value)
 
     def get_context(self, name, value, attrs):
@@ -1319,6 +1319,6 @@ class SelectDateWidget(Widget):
 
     def value_omitted_from_data(self, data, files, name):
         return not any(
-            ("{}_{}".format(name, interval) in data)
+            (f"{name}_{interval}" in data)
             for interval in ("year", "month", "day")
         )

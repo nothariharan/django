@@ -696,15 +696,14 @@ class CreatesuperuserManagementCommandTestCase(TestCase):
         with mock.patch.dict(
             os.environ,
             {"DJANGO_SUPERUSER_GROUP": str(nonexistent_group_id)},
-        ):
-            with self.assertRaisesMessage(CommandError, msg):
-                call_command(
-                    "createsuperuser",
-                    interactive=False,
-                    username=email.pk,
-                    email=email.email,
-                    verbosity=0,
-                )
+        ), self.assertRaisesMessage(CommandError, msg):
+            call_command(
+                "createsuperuser",
+                interactive=False,
+                username=email.pk,
+                email=email.email,
+                verbosity=0,
+            )
 
     @override_settings(AUTH_USER_MODEL="auth_tests.CustomUserWithFK")
     def test_validate_fk_via_option_interactive(self):

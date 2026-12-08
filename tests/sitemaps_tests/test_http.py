@@ -339,11 +339,11 @@ class HTTPSitemapTests(SitemapTestsBase):
             '<?xml version="1.0" encoding="UTF-8"?>\n'
             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
             'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
-            "<url><loc>{0}/en/i18n/testmodel/{1}/</loc><changefreq>never</changefreq>"
-            "<priority>0.5</priority></url><url><loc>{0}/pt/i18n/testmodel/{1}/</loc>"
+            f"<url><loc>{self.base_url}/en/i18n/testmodel/{self.i18n_model.pk}/</loc><changefreq>never</changefreq>"
+            f"<priority>0.5</priority></url><url><loc>{self.base_url}/pt/i18n/testmodel/{self.i18n_model.pk}/</loc>"
             "<changefreq>never</changefreq><priority>0.5</priority></url>\n"
             "</urlset>"
-        ).format(self.base_url, self.i18n_model.pk)
+        )
         self.assertXMLEqual(response.text, expected_content)
 
     @override_settings(LANGUAGES=(("en", "English"), ("pt", "Portuguese")))

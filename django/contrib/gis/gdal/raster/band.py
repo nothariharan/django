@@ -243,15 +243,13 @@ class GDALBand(GDALRasterBase):
         if data is None:
             if as_memoryview:
                 return memoryview(data_array)
-            elif numpy:
+            if numpy:
                 # reshape() needs a reshape parameter with the height first.
                 return numpy.frombuffer(
                     data_array, dtype=numpy.dtype(data_array)
                 ).reshape(tuple(reversed(size)))
-            else:
-                return list(data_array)
-        else:
-            self._flush()
+            return list(data_array)
+        self._flush()
 
 
 class BandList(list):

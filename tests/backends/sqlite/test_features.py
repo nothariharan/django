@@ -16,9 +16,8 @@ class FeaturesTests(TestCase):
             connection,
             "cursor",
             side_effect=OperationalError(msg),
-        ):
-            with self.assertRaisesMessage(OperationalError, msg):
-                connection.features.supports_json_field
+        ), self.assertRaisesMessage(OperationalError, msg):
+            connection.features.supports_json_field
 
     def test_max_query_params_respects_variable_limit(self):
         limit_name = sqlite3.SQLITE_LIMIT_VARIABLE_NUMBER

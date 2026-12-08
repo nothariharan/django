@@ -41,11 +41,10 @@ class PadTests(TestCase):
 
     def test_pad_negative_length(self):
         for function in (LPad, RPad):
-            with self.subTest(function=function):
-                with self.assertRaisesMessage(
-                    ValueError, "'length' must be greater or equal to 0."
-                ):
-                    function("name", -1)
+            with self.subTest(function=function), self.assertRaisesMessage(
+                ValueError, "'length' must be greater or equal to 0."
+            ):
+                function("name", -1)
 
     def test_combined_with_length(self):
         Author.objects.create(name="Rhonda", alias="john_smith")

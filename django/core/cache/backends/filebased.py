@@ -67,11 +67,10 @@ class FileBasedCache(BaseCache):
                     locks.lock(f, locks.LOCK_EX)
                     if self._is_expired(f):
                         return False
-                    else:
-                        previous_value = pickle.loads(zlib.decompress(f.read()))
-                        f.seek(0)
-                        self._write_content(f, timeout, previous_value)
-                        return True
+                    previous_value = pickle.loads(zlib.decompress(f.read()))
+                    f.seek(0)
+                    self._write_content(f, timeout, previous_value)
+                    return True
                 finally:
                     # Expired files are closed & unlocked by _is_expired().
                     if not f.closed:
@@ -109,7 +108,7 @@ class FileBasedCache(BaseCache):
         filelist = self._list_cache_files()
         num_entries = len(filelist)
         if num_entries < self._max_entries:
-            return  # return early if no culling is required
+            return None  # return early if no culling is required
         if self._cull_frequency == 0:
             return self.clear()  # Clear the cache when CULL_FREQUENCY = 0
         # Delete a random selection of entries

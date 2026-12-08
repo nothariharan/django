@@ -265,8 +265,7 @@ class GeoModelTest(TestCase):
             if g.hasz:
                 if not connection.features.supports_3d_storage:
                     continue
-                else:
-                    model_class = ThreeDimensionalFeature
+                model_class = ThreeDimensionalFeature
             feature = model_class.objects.create(name=f"Empty {klass.__name__}", geom=g)
             feature.refresh_from_db()
             if klass is LinearRing:

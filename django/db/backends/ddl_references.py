@@ -31,13 +31,11 @@ class Reference:
         """
         Rename all references to the old_name to the new_table.
         """
-        pass
 
     def rename_column_references(self, table, old_column, new_column):
         """
         Rename all references to the old_column to the new_column.
         """
-        pass
 
     def __repr__(self):
         return "<%s %r>" % (self.__class__.__name__, str(self))
@@ -100,7 +98,7 @@ class Columns(TableColumns):
             try:
                 suffix = self.col_suffixes[idx]
                 if suffix:
-                    col = "{} {}".format(col, suffix)
+                    col = f"{col} {suffix}"
             except IndexError:
                 pass
             return col
@@ -131,11 +129,11 @@ class IndexColumns(Columns):
         def col_str(column, idx):
             # Index.__init__() guarantees that self.opclasses is the same
             # length as self.columns.
-            col = "{} {}".format(self.quote_name(column), self.opclasses[idx])
+            col = f"{self.quote_name(column)} {self.opclasses[idx]}"
             try:
                 suffix = self.col_suffixes[idx]
                 if suffix:
-                    col = "{} {}".format(col, suffix)
+                    col = f"{col} {suffix}"
             except IndexError:
                 pass
             return col

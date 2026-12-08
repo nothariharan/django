@@ -30,8 +30,7 @@ def check_const_string(result, func, cargs, offset=None, cpl=False):
         check_err(result, cpl=cpl)
         ptr = ptr_byref(cargs, offset)
         return ptr.value
-    else:
-        return result
+    return result
 
 
 def check_string(result, func, cargs, offset=-1, str_result=False):
@@ -127,8 +126,7 @@ def check_pointer(result, func, cargs):
         result = c_void_p(result)
     if result:
         return result
-    else:
-        raise GDALException('Invalid pointer returned from "%s"' % func.__name__)
+    raise GDALException('Invalid pointer returned from "%s"' % func.__name__)
 
 
 def check_str_arg(result, func, cargs):

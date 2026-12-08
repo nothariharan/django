@@ -405,20 +405,7 @@ class BaseModelForm(BaseForm, AltersData):
             field = f.name
             # Exclude fields that aren't on the form. The developer may be
             # adding these values to the model after form validation.
-            if field not in self.fields:
-                exclude.add(f.name)
-
-            # Don't perform model validation on fields that were defined
-            # manually on the form and excluded via the ModelForm's Meta
-            # class. See #12901.
-            elif self._meta.fields and field not in self._meta.fields:
-                exclude.add(f.name)
-            elif self._meta.exclude and field in self._meta.exclude:
-                exclude.add(f.name)
-
-            # Exclude fields that failed form validation. There's no need for
-            # the model fields to validate them as well.
-            elif field in self._errors:
+            if field not in self.fields or self._meta.fields and field not in self._meta.fields or self._meta.exclude and field in self._meta.exclude or field in self._errors:
                 exclude.add(f.name)
 
             # Exclude empty fields that are not required by the form, if the
@@ -821,8 +808,7 @@ class BaseModelFormSet(BaseFormSet, AltersData):
             self.save_m2m = save_m2m
         if self.edit_only:
             return self.save_existing_objects(commit)
-        else:
-            return self.save_existing_objects(commit) + self.save_new_objects(commit)
+        return self.save_existing_objects(commit) + self.save_new_objects(commit)
 
     save.alters_data = True
 
@@ -933,12 +919,11 @@ class BaseModelFormSet(BaseFormSet, AltersData):
             return gettext("Please correct the duplicate data for %(field)s.") % {
                 "field": unique_check[0],
             }
-        else:
-            return gettext(
-                "Please correct the duplicate data for %(field)s, which must be unique."
-            ) % {
-                "field": get_text_list(unique_check, _("and")),
-            }
+        return gettext(
+            "Please correct the duplicate data for %(field)s, which must be unique."
+        ) % {
+            "field": get_text_list(unique_check, _("and")),
+        }
 
     def get_date_error_message(self, date_check):
         return gettext(
@@ -1292,7 +1277,7 @@ def _get_foreign_key(parent_model, model, fk_name=None, can_fail=False):
             fk = fks_to_parent[0]
         elif not fks_to_parent:
             if can_fail:
-                return
+                return None
             raise ValueError(
                 "'%s' has no ForeignKey to '%s'."
                 % (
@@ -1584,8 +1569,7 @@ class ModelChoiceField(ChoiceField):
         if hasattr(value, "_meta"):
             if self.to_field_name:
                 return value.serializable_value(self.to_field_name)
-            else:
-                return value.pk
+            return value.pk
         return super().prepare_value(value)
 
     def to_python(self, value):
@@ -1646,7 +1630,7 @@ class ModelMultipleChoiceField(ModelChoiceField):
         value = self.prepare_value(value)
         if self.required and not value:
             raise ValidationError(self.error_messages["required"], code="required")
-        elif not self.required and not value:
+        if not self.required and not value:
             return self.queryset.none()
         if not isinstance(value, (list, tuple)):
             raise ValidationError(

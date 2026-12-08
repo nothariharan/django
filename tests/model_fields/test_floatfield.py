@@ -9,9 +9,8 @@ class TestFloatField(TestCase):
         instance = FloatModel(size=2.5)
         # Try setting float field to unsaved object
         instance.size = instance
-        with transaction.atomic():
-            with self.assertRaises(TypeError):
-                instance.save()
+        with transaction.atomic(), self.assertRaises(TypeError):
+            instance.save()
         # Set value to valid and save
         instance.size = 2.5
         instance.save()
@@ -22,9 +21,8 @@ class TestFloatField(TestCase):
             "Tried to update field model_fields.FloatModel.size with a model "
             "instance, %r. Use a value compatible with FloatField."
         ) % instance
-        with transaction.atomic():
-            with self.assertRaisesMessage(TypeError, msg):
-                instance.save()
+        with transaction.atomic(), self.assertRaisesMessage(TypeError, msg):
+            instance.save()
         # Try setting field to object on retrieved object
         obj = FloatModel.objects.get(pk=instance.id)
         obj.size = obj

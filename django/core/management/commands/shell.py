@@ -260,7 +260,7 @@ class Command(BaseCommand):
         # Execute the command and exit.
         if options["command"]:
             exec(options["command"], {**globals(), **self.get_namespace(**options)})
-            return
+            return None
 
         # Execute stdin if it has anything to read and exit.
         # Not supported on Windows due to select.select() limitations.
@@ -270,7 +270,7 @@ class Command(BaseCommand):
             and select.select([sys.stdin], [], [], 0)[0]
         ):
             exec(sys.stdin.read(), {**globals(), **self.get_namespace(**options)})
-            return
+            return None
 
         available_shells = (
             [options["interface"]] if options["interface"] else self.shells
@@ -281,4 +281,4 @@ class Command(BaseCommand):
                 return getattr(self, shell)(options)
             except ImportError:
                 pass
-        raise CommandError("Couldn't import {} interface.".format(shell))
+        raise CommandError(f"Couldn't import {shell} interface.")

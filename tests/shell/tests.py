@@ -27,15 +27,14 @@ class ShellCommandTestCase(SimpleTestCase):
     )
 
     def test_command_option(self):
-        with self.assertLogs("test", "INFO") as cm:
-            with captured_stdout():
-                call_command(
-                    "shell",
-                    command=(
-                        "import django; from logging import getLogger; "
-                        'getLogger("test").info(django.__version__)'
-                    ),
-                )
+        with self.assertLogs("test", "INFO") as cm, captured_stdout():
+            call_command(
+                "shell",
+                command=(
+                    "import django; from logging import getLogger; "
+                    'getLogger("test").info(django.__version__)'
+                ),
+            )
         self.assertEqual(cm.records[0].getMessage(), __version__)
 
     def test_command_option_globals(self):

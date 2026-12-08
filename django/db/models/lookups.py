@@ -135,8 +135,7 @@ class Lookup(Expression):
             if not isinstance(value, Value) and sql and sql[0] != "(":
                 sql = "(%s)" % sql
             return sql, params
-        else:
-            return self.get_db_prep_lookup(value, connection)
+        return self.get_db_prep_lookup(value, connection)
 
     def rhs_is_direct_value(self):
         return not hasattr(self.rhs, "as_sql")
@@ -324,14 +323,13 @@ class FieldGetDbPrepValueIterableMixin(FieldGetDbPrepValueMixin):
             # rhs should be an iterable of values. Use batch_process_rhs()
             # to prepare/transform those values.
             return self.batch_process_rhs(compiler, connection)
-        elif isinstance(self.rhs, ExpressionList):
+        if isinstance(self.rhs, ExpressionList):
             # rhs contains at least one expression. Unwrap them and delegate
             # to batch_process_rhs() to prepare/transform those values.
             copy = self.copy()
             copy.rhs = self.rhs.get_source_expressions()
             return copy.process_rhs(compiler, connection)
-        else:
-            return super().process_rhs(compiler, connection)
+        return super().process_rhs(compiler, connection)
 
     def resolve_expression_parameter(self, compiler, connection, sql, param):
         params = [param]
@@ -596,9 +594,8 @@ class PatternLookup(BuiltinLookup):
                 connection.pattern_esc
             )
             return pattern.format(rhs)
-        else:
-            # Otherwise, use the LIKE in DatabaseWrapper.operators.
-            return super().get_rhs_op(connection, rhs)
+        # Otherwise, use the LIKE in DatabaseWrapper.operators.
+        return super().get_rhs_op(connection, rhs)
 
     def process_rhs(self, qn, connection):
         rhs, params = super().process_rhs(qn, connection)
@@ -684,8 +681,7 @@ class IsNull(BuiltinLookup):
         sql, params = self.process_lhs(compiler, connection)
         if self.rhs:
             return "%s IS NULL" % sql, params
-        else:
-            return "%s IS NOT NULL" % sql, params
+        return "%s IS NOT NULL" % sql, params
 
 
 @Field.register_lookup
@@ -696,12 +692,11 @@ class Regex(BuiltinLookup):
     def as_sql(self, compiler, connection):
         if self.lookup_name in connection.operators:
             return super().as_sql(compiler, connection)
-        else:
-            lhs, lhs_params = self.process_lhs(compiler, connection)
-            rhs, rhs_params = self.process_rhs(compiler, connection)
-            params = (*lhs_params, *rhs_params)
-            sql_template = connection.ops.regex_lookup(self.lookup_name)
-            return sql_template % (lhs, rhs), params
+        lhs, lhs_params = self.process_lhs(compiler, connection)
+        rhs, rhs_params = self.process_rhs(compiler, connection)
+        params = (*lhs_params, *rhs_params)
+        sql_template = connection.ops.regex_lookup(self.lookup_name)
+        return sql_template % (lhs, rhs), params
 
 
 @Field.register_lookup

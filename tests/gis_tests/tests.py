@@ -40,9 +40,8 @@ if HAS_POSTGRES:
             if func == "postgis_lib_version":
                 if self.version is None:
                     raise ProgrammingError
-                else:
-                    return self.version
-            elif func == "version":
+                return self.version
+            if func == "version":
                 pass
             else:
                 raise NotImplementedError("This function was not expected to be called")

@@ -848,10 +848,9 @@ class NullBooleanField(BooleanField):
         """
         if value in (True, "True", "true", "1"):
             return True
-        elif value in (False, "False", "false", "0"):
+        if value in (False, "False", "false", "0"):
             return False
-        else:
-            return None
+        return None
 
     def validate(self, value):
         pass
@@ -956,7 +955,7 @@ class MultipleChoiceField(ChoiceField):
     def to_python(self, value):
         if not value:
             return []
-        elif not isinstance(value, (list, tuple)):
+        if not isinstance(value, (list, tuple)):
             raise ValidationError(
                 self.error_messages["invalid_list"], code="invalid_list"
             )
@@ -1115,8 +1114,7 @@ class MultiValueField(Field):
                     raise ValidationError(
                         self.error_messages["required"], code="required"
                     )
-                else:
-                    return self.compress([])
+                return self.compress([])
         else:
             raise ValidationError(self.error_messages["invalid"], code="invalid")
         for i, field in enumerate(self.fields):
@@ -1169,7 +1167,7 @@ class MultiValueField(Field):
         if self.disabled:
             return False
         if initial is None:
-            initial = ["" for x in range(0, len(data))]
+            initial = ["" for x in range(len(data))]
         else:
             if not isinstance(initial, list):
                 initial = self.widget.decompress(initial)
@@ -1359,7 +1357,7 @@ class JSONField(CharField):
             return value
         if value in self.empty_values:
             return None
-        elif isinstance(value, (list, dict, int, float, JSONString)):
+        if isinstance(value, (list, dict, int, float, JSONString)):
             return value
         try:
             converted = json.loads(value, cls=self.decoder)
@@ -1371,8 +1369,7 @@ class JSONField(CharField):
             )
         if isinstance(converted, str):
             return JSONString(converted)
-        else:
-            return converted
+        return converted
 
     def bound_data(self, data, initial):
         if self.disabled:

@@ -419,9 +419,8 @@ class CaptureQueriesContextManagerTests(TestCase):
         self.assertEqual(2, len(captured_queries))
 
     def test_failure(self):
-        with self.assertRaises(TypeError):
-            with CaptureQueriesContext(connection):
-                raise TypeError
+        with self.assertRaises(TypeError), CaptureQueriesContext(connection):
+            raise TypeError
 
     def test_with_client(self):
         with CaptureQueriesContext(connection) as captured_queries:
@@ -474,9 +473,8 @@ class AssertNumQueriesContextManagerTests(TestCase):
             with self.assertNumQueries(2):
                 Person.objects.count()
 
-        with self.assertRaises(TypeError):
-            with self.assertNumQueries(4000):
-                raise TypeError
+        with self.assertRaises(TypeError), self.assertNumQueries(4000):
+            raise TypeError
 
     def test_with_client(self):
         with self.assertNumQueries(1):
@@ -1230,11 +1228,11 @@ class XMLEqualTests(SimpleTestCase):
         xml1 = "<elem attr1='a' />"
         xml2 = "<elem attr2='b' attr1='a' />"
 
-        msg = """{xml1} != {xml2}
+        msg = f"""{repr(xml1)} != {repr(xml2)}
 - <elem attr1='a' />
 + <elem attr2='b' attr1='a' />
 ?      ++++++++++
-""".format(xml1=repr(xml1), xml2=repr(xml2))
+"""
 
         with self.assertRaisesMessage(AssertionError, msg):
             self.assertXMLEqual(xml1, xml2)
@@ -1364,10 +1362,9 @@ class IgnoreWarningsTests(SimpleTestCase):
             yield captured
 
     def test_no_arguments(self):
-        with self.captured_warnings() as captured:
-            with ignore_warnings():
-                warnings.warn("Expected message", UserWarning)
-                warnings.warn("Another message", DeprecationWarning)
+        with self.captured_warnings() as captured, ignore_warnings():
+            warnings.warn("Expected message", UserWarning)
+            warnings.warn("Another message", DeprecationWarning)
         self.assertEqual(captured, [])
 
     def test_message_matched_anywhere(self):
@@ -1495,12 +1492,11 @@ class IgnoreWarningsTests(SimpleTestCase):
         self.assertIs(captured[0].category, DeprecationWarning)
 
     def test_lineno(self):
-        with self.captured_warnings() as captured:
-            with ignore_warnings(lineno=10):
-                warnings.warn_explicit("Ignored message", UserWarning, "example.py", 10)
-                warnings.warn_explicit(
-                    "Expected message", UserWarning, "example.py", 11
-                )
+        with self.captured_warnings() as captured, ignore_warnings(lineno=10):
+            warnings.warn_explicit("Ignored message", UserWarning, "example.py", 10)
+            warnings.warn_explicit(
+                "Expected message", UserWarning, "example.py", 11
+            )
         self.assertEqual(
             [str(warning.message) for warning in captured],
             ["Expected message"],

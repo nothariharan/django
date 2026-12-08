@@ -41,17 +41,16 @@ def paginator_number(cl, i):
     """
     if i == cl.paginator.ELLIPSIS:
         return format_html("{} ", cl.paginator.ELLIPSIS)
-    elif i == cl.page_num:
+    if i == cl.page_num:
         return format_html(
             '<a role="button" href="" aria-current="page">{}</a> ',
             i,
         )
-    else:
-        return format_html(
-            '<a role="button" href="{}">{}</a> ',
-            cl.get_query_string({PAGE_VAR: i}),
-            i,
-        )
+    return format_html(
+        '<a role="button" href="{}">{}</a> ',
+        cl.get_query_string({PAGE_VAR: i}),
+        i,
+    )
 
 
 def pagination(cl):
@@ -131,7 +130,7 @@ def result_headers(cl):
             continue
 
         # OK, it is sortable if we got this far
-        th_classes = ["sortable", "column-{}".format(field_name)]
+        th_classes = ["sortable", f"column-{field_name}"]
         order_type = ""
         new_order_type = "asc"
         sort_priority = 0
@@ -197,8 +196,7 @@ def _coerce_field_name(field_name, field_index):
     if callable(field_name):
         if field_name.__name__ == "<lambda>":
             return "lambda" + str(field_index)
-        else:
-            return field_name.__name__
+        return field_name.__name__
     return field_name
 
 
@@ -428,7 +426,7 @@ def date_hierarchy(cl):
                 ],
                 "field_name": field_verbose_name,
             }
-        elif year_lookup and month_lookup:
+        if year_lookup and month_lookup:
             days = getattr(cl.queryset, dates_or_datetimes)(field_name, "day")
             return {
                 "show": True,
@@ -451,7 +449,7 @@ def date_hierarchy(cl):
                 ],
                 "field_name": field_verbose_name,
             }
-        elif year_lookup:
+        if year_lookup:
             months = getattr(cl.queryset, dates_or_datetimes)(field_name, "month")
             return {
                 "show": True,
@@ -469,20 +467,19 @@ def date_hierarchy(cl):
                 ],
                 "field_name": field_verbose_name,
             }
-        else:
-            years = getattr(cl.queryset, dates_or_datetimes)(field_name, "year")
-            return {
-                "show": True,
-                "back": None,
-                "choices": [
-                    {
-                        "link": link({year_field: str(year.year)}),
-                        "title": str(year.year),
-                    }
-                    for year in years
-                ],
-                "field_name": field_verbose_name,
-            }
+        years = getattr(cl.queryset, dates_or_datetimes)(field_name, "year")
+        return {
+            "show": True,
+            "back": None,
+            "choices": [
+                {
+                    "link": link({year_field: str(year.year)}),
+                    "title": str(year.year),
+                }
+                for year in years
+            ],
+            "field_name": field_verbose_name,
+        }
 
 
 @register.tag(name="date_hierarchy")

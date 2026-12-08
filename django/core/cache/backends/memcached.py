@@ -50,7 +50,7 @@ class BaseMemcachedCache(BaseCache):
         if timeout is None:
             # Using 0 in memcache sets a non-expiring timeout.
             return 0
-        elif int(timeout) == 0:
+        if int(timeout) == 0:
             # Other cache backends treat 0 as set-and-expire. To achieve this
             # in memcache backends, a negative timeout must be passed.
             timeout = -1

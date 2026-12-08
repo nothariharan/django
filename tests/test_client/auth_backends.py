@@ -12,4 +12,3 @@ class BackendWithoutGetUserMethod:
 class PermissionOnlyBackend(BaseBackend):
     """This class inherits from BaseBackend but does not implement get_user."""
 
-    pass

@@ -10,5 +10,5 @@ class TestRouter:
         """
         if model_name == "tribble":
             return db == "other"
-        elif db != "default":
+        if db != "default":
             return False

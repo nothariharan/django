@@ -306,7 +306,7 @@ def encode_multipart(boundary, data):
                 "Cannot encode None for key '%s' as POST data. Did you mean "
                 "to pass an empty string or omit the value?" % key
             )
-        elif is_file(value):
+        if is_file(value):
             lines.extend(encode_file(boundary, key, value))
         elif not isinstance(value, str) and isinstance(value, Iterable):
             for item in value:
@@ -443,14 +443,13 @@ class RequestFactory:
     def _encode_data(self, data, content_type):
         if content_type is MULTIPART_CONTENT:
             return encode_multipart(BOUNDARY, data)
+        # Encode the content so that the byte representation is correct.
+        match = CONTENT_TYPE_RE.match(content_type)
+        if match:
+            charset = match[1]
         else:
-            # Encode the content so that the byte representation is correct.
-            match = CONTENT_TYPE_RE.match(content_type)
-            if match:
-                charset = match[1]
-            else:
-                charset = settings.DEFAULT_CHARSET
-            return force_bytes(data, encoding=charset)
+            charset = settings.DEFAULT_CHARSET
+        return force_bytes(data, encoding=charset)
 
     def _encode_json(self, data, content_type):
         """
