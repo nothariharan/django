@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import oracledb
 
 from django.contrib.gis.db.backends.base.adapter import WKTAdapter

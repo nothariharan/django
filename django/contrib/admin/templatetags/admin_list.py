@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import datetime
 
 from django.contrib.admin.templatetags.admin_urls import add_preserved_filters

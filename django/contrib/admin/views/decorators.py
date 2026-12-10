@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.auth import REDIRECT_FIELD_NAME
 from django.contrib.auth.decorators import user_passes_test
 

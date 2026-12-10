@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.apps import apps
 from django.contrib.gis.db.models import GeometryField
 from django.contrib.sitemaps import Sitemap

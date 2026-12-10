@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.conf import settings
 from django.contrib.staticfiles.handlers import StaticFilesHandler
 from django.core.management.commands.runserver import Command as RunserverCommand

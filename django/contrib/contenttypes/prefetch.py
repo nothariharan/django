@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db.models import Prefetch
 from django.db.models.query import ModelIterable, RawQuerySet
 

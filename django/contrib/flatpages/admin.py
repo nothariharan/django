@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib import admin
 from django.contrib.flatpages.forms import FlatpageForm
 from django.contrib.flatpages.models import FlatPage

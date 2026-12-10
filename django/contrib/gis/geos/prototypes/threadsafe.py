@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import threading
 
 from django.contrib.gis.geos.base import GEOSBase

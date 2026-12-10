@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This object provides quoting for GEOS geometries into PostgreSQL/PostGIS.
 """

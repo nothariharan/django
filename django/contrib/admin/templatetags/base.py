@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.template.exceptions import TemplateSyntaxError
 from django.template.library import InclusionNode, parse_bits
 from django.utils.inspect import getfullargspec

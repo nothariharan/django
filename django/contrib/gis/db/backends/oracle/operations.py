@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module contains the spatial lookup types, and the `get_geo_where_clause`
 routine for Oracle Spatial.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.postgres.signals import (
     get_citext_oids,
     get_hstore_oids,

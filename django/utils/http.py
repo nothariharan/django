@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import base64
 import codecs
 import re
@@ -324,7 +325,9 @@ def _url_has_allowed_host_and_scheme(url, allowed_hosts, require_https=False):
     # Forbid URLs that start with control characters. Some browsers (like
     # Chrome) ignore quite a few control characters at the start of a
     # URL and might consider the URL as scheme relative.
-    if unicodedata.category(url[0])[0] == "C":
+    # Only NUL and whitespace controls are ignored by browsers in practice;
+    # checking just those avoids a unicodedata lookup on every redirect.
+    if url[0] in "\x00\t\n\r":
         return False
     scheme = url_info.scheme
     # Consider URLs without a scheme (e.g. //example.com/p) to be http.

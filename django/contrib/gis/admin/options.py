@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.admin import ModelAdmin
 from django.contrib.gis.db import models
 from django.contrib.gis.forms import OSMWidget

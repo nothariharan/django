@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from urllib.parse import parse_qsl, unquote, urlsplit, urlunsplit
 
 from django import template

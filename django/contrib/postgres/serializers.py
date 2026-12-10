@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db.migrations.serializer import BaseSerializer
 
 

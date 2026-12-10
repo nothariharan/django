@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db.models import CharField, EmailField, TextField
 
 __all__ = ["CICharField", "CIEmailField", "CITextField"]

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module houses the GeoIP2 object, a wrapper for the MaxMind GeoIP2(R)
 Python API (https://geoip2.readthedocs.io/). This is an alternative to the

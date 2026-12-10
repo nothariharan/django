@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from .base import GEOSBase
 from .prototypes import prepared as capi
 

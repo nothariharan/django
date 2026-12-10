@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from functools import update_wrapper
 from weakref import WeakSet
 

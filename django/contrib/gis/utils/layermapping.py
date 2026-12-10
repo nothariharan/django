@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 # LayerMapping -- A Django Model/OGR Layer Mapping Utility
 """
 The LayerMapping class provides a way to map the contents of OGR

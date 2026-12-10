@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.messages import constants
 from django.contrib.messages.storage import default_storage
 

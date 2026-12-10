@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module houses the ctypes initialization procedures, as well
 as the notice and error handler function callbacks (get called

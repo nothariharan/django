@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import re
 
 from django.contrib.gis.db import models

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.apps import AppConfig
 from django.contrib.sites.checks import check_site_id
 from django.core import checks

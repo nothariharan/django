@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from functools import partial
 
 from django.contrib.admin.checks import InlineModelAdminChecks

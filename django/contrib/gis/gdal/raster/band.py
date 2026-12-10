@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from ctypes import byref, c_double, c_int, c_void_p
 
 from django.contrib.gis.gdal.error import GDALException

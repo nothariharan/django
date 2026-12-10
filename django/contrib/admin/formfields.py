@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.core.exceptions import ValidationError
 from django.forms import NullBooleanField
 

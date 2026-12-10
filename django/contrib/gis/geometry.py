@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import re
 
 from django.utils.regex_helper import _lazy_re_compile

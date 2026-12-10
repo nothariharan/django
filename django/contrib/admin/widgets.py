@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 Form Widget classes specific to the Django admin site.
 """

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from urllib.parse import urlsplit, urlunsplit
 
 from django.conf import settings

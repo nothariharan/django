@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module includes some utility functions for inspecting the layout
 of a GDAL data source -- the functionality is analogous to the output

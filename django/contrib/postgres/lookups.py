@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db.models import Transform
 from django.db.models.lookups import PostgresOperatorLookup
 from django.db.models.sql.query import Query

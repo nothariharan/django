@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from contextlib import aclosing
 
 from asgiref.sync import sync_to_async

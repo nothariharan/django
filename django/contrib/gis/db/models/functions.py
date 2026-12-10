@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from decimal import Decimal
 from functools import cached_property
 

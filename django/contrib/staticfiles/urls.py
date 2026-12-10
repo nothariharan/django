@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib.staticfiles.views import serve

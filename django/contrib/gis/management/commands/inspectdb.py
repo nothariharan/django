@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.core.management.commands.inspectdb import Command as InspectDBCommand
 
 

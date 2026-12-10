@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 class WKTAdapter:
     """
     An adaptor for Geometries sent to the MySQL and Oracle database backends.

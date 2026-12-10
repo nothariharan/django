@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import warnings
 
 from django.contrib.postgres.fields import ArrayField

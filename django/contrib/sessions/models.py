@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.sessions.base_session import AbstractBaseSession, BaseSessionManager
 
 

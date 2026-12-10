@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 A collection of utility routines and classes used by the spatial
 backends.

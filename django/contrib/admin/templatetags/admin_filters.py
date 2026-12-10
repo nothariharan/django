@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django import template
 from django.contrib.admin.options import EMPTY_VALUE_STRING
 from django.contrib.admin.utils import display_for_value

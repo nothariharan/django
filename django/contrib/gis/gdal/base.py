@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.gis.gdal.error import GDALException
 from django.contrib.gis.ptr import CPointerBase
 

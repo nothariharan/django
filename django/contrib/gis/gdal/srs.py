@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 The Spatial Reference class, represents OGR Spatial Reference objects.
 

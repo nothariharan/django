@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.sites.models import Site
 from django.db import models
 from django.urls import NoReverseMatch, get_script_prefix, reverse

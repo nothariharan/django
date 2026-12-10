@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import logging
 
 from django.contrib.gis.db.models import GeometryField

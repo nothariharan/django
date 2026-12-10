@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module allows importing AbstractBaseUser even when django.contrib.auth is
 not in INSTALLED_APPS.

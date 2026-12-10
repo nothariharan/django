@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 # PermWrapper and PermLookupDict proxy the permissions system into objects that
 # the template system can understand.
 
