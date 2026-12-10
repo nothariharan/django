@@ -358,6 +358,10 @@ class StringAggDelimiter(Func):
         super().__init__(value)
 
     def as_mysql(self, compiler, connection, **extra_context):
+        # SEPARATOR takes a string literal. Some MySQL/MariaDB versions reject
+        # a bound parameter there, so inline plain string delimiters.
+        if isinstance(self.value, Value) and isinstance(self.value.value, str):
+            return " SEPARATOR '%s'" % self.value.value, []
         template = " SEPARATOR %(expressions)s"
 
         return self.as_sql(
