@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from itertools import chain
 
 from django.apps import apps

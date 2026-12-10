@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 Error checking functions for GEOS ctypes prototype functions.
 """

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from ctypes import byref, c_float, c_int
 from datetime import date, datetime, time
 

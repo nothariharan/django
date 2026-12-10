@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module holds simple classes to convert geospatial values from the
 database.

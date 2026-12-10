@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from ctypes import POINTER, c_byte, c_double, c_int, c_uint
 
 from django.contrib.gis.geos.libgeos import (

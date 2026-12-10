@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import logging
 from functools import cached_property
 

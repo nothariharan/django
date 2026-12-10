@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django import forms
 from django.contrib.gis.geos import GEOSException, GEOSGeometry
 from django.contrib.gis.geos.prototypes.io import MAX_GEOM_COLLECTIONS

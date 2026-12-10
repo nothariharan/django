@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db.models import JSONField as BuiltinJSONField
 
 __all__ = ["JSONField"]

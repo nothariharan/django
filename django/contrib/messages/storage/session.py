@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import json
 
 from django.contrib.messages.storage.base import BaseStorage

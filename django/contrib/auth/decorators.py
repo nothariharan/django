@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from functools import wraps
 from inspect import iscoroutinefunction
 from urllib.parse import urlsplit

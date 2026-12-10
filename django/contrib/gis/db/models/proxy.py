@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 The SpatialProxy object allows for lazy-geometries and lazy-rasters. The proxy
 uses Python descriptors for instantiating and setting Geometry or Raster

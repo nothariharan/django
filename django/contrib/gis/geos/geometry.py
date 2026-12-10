@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module contains the 'base' GEOSGeometry object -- all GEOS Geometries
 inherit from this object.

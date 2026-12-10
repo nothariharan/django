@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from .api import get_messages
 
 # Make unittest ignore frames in this module when reporting failures.

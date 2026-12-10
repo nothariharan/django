@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db.backends.postgresql.psycopg_any import is_psycopg3
 from django.db.models import (
     CharField,

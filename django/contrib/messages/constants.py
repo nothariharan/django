@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 DEBUG = 10
 INFO = 20
 SUCCESS = 25

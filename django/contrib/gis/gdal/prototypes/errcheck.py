@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module houses the error-checking routines used by the GDAL
 ctypes prototypes.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db import DatabaseError
 from django.db.backends.sqlite3.schema import DatabaseSchemaEditor
 

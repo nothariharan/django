@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 The GeometryColumns and SpatialRefSys models for the SpatiaLite backend.
 """

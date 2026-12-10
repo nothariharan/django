@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.apps import AppConfig
 from django.contrib.staticfiles.checks import check_finders, check_storages
 from django.core import checks

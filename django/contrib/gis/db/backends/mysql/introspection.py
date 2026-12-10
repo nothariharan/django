@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from MySQLdb.constants import FIELD_TYPE
 
 from django.contrib.gis.gdal import OGRGeomType

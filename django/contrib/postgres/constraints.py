@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from types import NoneType
 
 from django.core.exceptions import ValidationError

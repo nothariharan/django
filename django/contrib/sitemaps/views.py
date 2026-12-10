@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import datetime
 from dataclasses import dataclass
 from functools import wraps

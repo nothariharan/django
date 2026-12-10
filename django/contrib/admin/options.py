@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import copy
 import enum
 import itertools

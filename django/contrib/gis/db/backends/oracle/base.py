@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db.backends.oracle.base import DatabaseWrapper as OracleDatabaseWrapper
 
 from .features import DatabaseFeatures

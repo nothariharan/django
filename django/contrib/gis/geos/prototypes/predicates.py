@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module houses the GEOS ctypes prototype functions for the
 unary and binary predicate operations on geometries.

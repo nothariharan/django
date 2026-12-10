@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django import forms
 from django.core import exceptions
 from django.db.backends.postgresql.psycopg_any import (

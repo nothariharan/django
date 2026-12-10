@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.gis.geos.geometry import GEOSGeometry, hex_regex, wkt_regex
 
 

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.admindocs import views
 from django.urls import path, re_path
 

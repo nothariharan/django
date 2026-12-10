@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.db.backends.mysql.base import DatabaseWrapper as MySQLDatabaseWrapper
 
 from .features import DatabaseFeatures

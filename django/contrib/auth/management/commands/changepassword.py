@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import getpass
 
 from django.contrib.auth import get_user_model

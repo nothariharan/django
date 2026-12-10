@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 class RequestSite:
     """
     A class that shares the primary interface of Site (i.e., it has ``domain``

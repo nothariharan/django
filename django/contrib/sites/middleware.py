@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.middleware import MiddlewareMixin
 
 from .shortcuts import get_current_site

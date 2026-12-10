@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 The GDAL/OGR library uses an Envelope structure to hold the bounding
 box information for a geometry. The envelope (bounding box) contains

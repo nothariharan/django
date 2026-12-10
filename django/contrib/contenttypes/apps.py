@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.apps import AppConfig
 from django.contrib.contenttypes.checks import (
     check_generic_foreign_keys,

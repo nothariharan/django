@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.apps import apps
 from django.conf import settings
 from django.contrib.redirects.models import Redirect

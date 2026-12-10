@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from functools import lru_cache
 
 from django.db.backends.base.base import NO_DB_ALIAS

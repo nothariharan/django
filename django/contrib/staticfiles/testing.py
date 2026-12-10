@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.staticfiles.handlers import StaticFilesHandler
 from django.test import LiveServerTestCase
 

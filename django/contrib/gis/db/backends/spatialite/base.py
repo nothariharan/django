@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from ctypes.util import find_library
 
 from django.conf import settings

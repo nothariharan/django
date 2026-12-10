@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 "Misc. utility functions/classes for admin documentation generator."
 
 import re

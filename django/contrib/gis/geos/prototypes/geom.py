@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from ctypes import POINTER, c_char_p, c_int, c_ubyte, c_uint
 
 from django.contrib.gis.geos.libgeos import CS_PTR, GEOM_PTR, GEOSFuncFactory

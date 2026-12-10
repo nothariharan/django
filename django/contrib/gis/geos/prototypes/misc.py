@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module is for the miscellaneous GEOS routines, particularly the
 ones that return the area, distance, and length.

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.http import Http404
 from django.utils.translation import gettext as _
 

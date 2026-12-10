@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import struct
 
 from django.core.exceptions import ValidationError

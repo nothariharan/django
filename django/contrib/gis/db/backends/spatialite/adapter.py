@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.gis.db.backends.base.adapter import WKTAdapter
 from django.db.backends.sqlite3.base import Database
 

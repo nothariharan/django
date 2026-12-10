@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 This module contains functions that generate ctypes prototypes for the
 GDAL routines.

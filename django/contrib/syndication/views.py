@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from inspect import getattr_static, unwrap
 
 from django.contrib.sites.shortcuts import get_current_site

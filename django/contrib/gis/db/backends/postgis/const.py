@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 """
 PostGIS to GDAL conversion constant definitions
 """

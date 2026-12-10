@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from collections import defaultdict, namedtuple
 
 from django.contrib.gis import forms, gdal

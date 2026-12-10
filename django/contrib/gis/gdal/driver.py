@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from ctypes import c_void_p
 
 from django.contrib.gis.gdal.base import GDALBase

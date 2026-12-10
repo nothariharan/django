@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.contrib.sessions.backends.base import SessionBase
 from django.core import signing
 

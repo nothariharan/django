@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import re
 from datetime import UTC, date, datetime
 from decimal import Decimal, InvalidOperation

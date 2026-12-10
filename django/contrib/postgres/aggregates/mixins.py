@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 # RemovedInDjango2028Warning: When the deprecation ends, remove completely.
 import warnings
 

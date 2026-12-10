@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from django.apps import apps
 from django.core import checks
 from django.core.exceptions import ValidationError

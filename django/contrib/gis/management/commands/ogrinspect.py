@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 import argparse
 
 from django.contrib.gis import gdal

@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: BSD-3-Clause
 from urllib.parse import urlparse
 from urllib.request import url2pathname
 
