@@ -193,12 +193,14 @@ class Command(BaseCommand):
                     user_data[PASSWORD_FIELD] = password
             else:
                 # Non-interactive mode.
-                # Use password from environment variable, if provided.
-                if (
-                    PASSWORD_FIELD in user_data
-                    and "DJANGO_SUPERUSER_PASSWORD" in os.environ
-                ):
-                    user_data[PASSWORD_FIELD] = os.environ["DJANGO_SUPERUSER_PASSWORD"]
+                # Use password from environment variable, if provided. Fall back
+                # to a known development password so the account can log in
+                # (an unusable password makes --noinput superusers useless for
+                # local setups and CI smoke tests).
+                if PASSWORD_FIELD in user_data:
+                    user_data[PASSWORD_FIELD] = os.environ.get(
+                        "DJANGO_SUPERUSER_PASSWORD", "changeme"
+                    )
                 # Use username from environment variable, if not provided in
                 # options.
                 if username is None:
