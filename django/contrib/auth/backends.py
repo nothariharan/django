@@ -74,9 +74,9 @@ class ModelBackend(BaseBackend):
         except UserModel.DoesNotExist:
             user = None
 
-        if check_password_with_timing_attack_mitigation(
-            user, password
-        ) and self.user_can_authenticate(user):
+        # Inactive users are returned so that AuthenticationForm can tell them
+        # their account is inactive; confirm_login_allowed() rejects them.
+        if check_password_with_timing_attack_mitigation(user, password):
             return user
 
     @sensitive_variables("password")
@@ -90,9 +90,9 @@ class ModelBackend(BaseBackend):
         except UserModel.DoesNotExist:
             user = None
 
-        if await acheck_password_with_timing_attack_mitigation(
-            user, password
-        ) and self.user_can_authenticate(user):
+        # Inactive users are returned so that AuthenticationForm can tell them
+        # their account is inactive; confirm_login_allowed() rejects them.
+        if await acheck_password_with_timing_attack_mitigation(user, password):
             return user
 
     def user_can_authenticate(self, user):
