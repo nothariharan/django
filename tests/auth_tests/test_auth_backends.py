@@ -550,21 +550,23 @@ class ModelBackendTest(BaseModelBackendTest, TestCase):
 
     def test_authenticate_inactive(self):
         """
-        An inactive user can't authenticate.
+        An inactive user is returned so the login form can explain why it
+        can't log in.
         """
         self.assertEqual(authenticate(**self.user_credentials), self.user)
         self.user.is_active = False
         self.user.save()
-        self.assertIsNone(authenticate(**self.user_credentials))
+        self.assertEqual(authenticate(**self.user_credentials), self.user)
 
     async def test_aauthenticate_inactive(self):
         """
-        An inactive user can't authenticate.
+        An inactive user is returned so the login form can explain why it
+        can't log in.
         """
         self.assertEqual(await aauthenticate(**self.user_credentials), self.user)
         self.user.is_active = False
         await self.user.asave()
-        self.assertIsNone(await aauthenticate(**self.user_credentials))
+        self.assertEqual(await aauthenticate(**self.user_credentials), self.user)
 
     @override_settings(AUTH_USER_MODEL="auth_tests.CustomUserWithoutIsActiveField")
     def test_authenticate_user_without_is_active_field(self):
